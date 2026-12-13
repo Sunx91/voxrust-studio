@@ -17,7 +17,7 @@ Record 30 seconds on your phone. VoxRust Studio clones it, reads your script par
 
 <br>
 
-<img src="assets/studio.png" alt="VoxRust Studio: a three-paragraph script with generated audio, the voice list and clone form on the left, and an FX rack with a live output scope on the right" width="100%">
+<img src="assets/studio.png" alt="VoxRust Studio: a three-paragraph script with Funny and Dramatic deliveries, the voice list and clone form on the left, and a digital mixer console with a spectrum display, 12-band graphic EQ and rotary channel knobs on the right" width="100%">
 
 </div>
 
@@ -26,9 +26,12 @@ Record 30 seconds on your phone. VoxRust Studio clones it, reads your script par
 | | |
 |---|---|
 | **Paragraph by paragraph** | Each paragraph generates on its own. Rewrite one line and only that line regenerates. Edited paragraphs are flagged so nothing stale slips into the export. |
-| **A real FX rack** | EQ, compression and room reverb, plus Drive, Radio, Robot, Doubler and Echo units. All of it plays live while you drag the faders, through one Web Audio chain. |
-| **Ten presets** | Clean, Studio recorded, Podcast, Radio DJ, Phone call, Megaphone, Robot, Monster, Announcer and Cave. |
-| **Live output scope** | See the signal after the limiter, with its peak level, while a paragraph plays. |
+| **A digital mixer console** | A live spectrum with the EQ curve drawn over it, an LED meter with peak hold, a 12-band graphic EQ (63 Hz to 10 kHz), and rotary knobs for pitch, low cut, bass, presence, air, compression and room. Drag, scroll or use the arrow keys. |
+| **FX and scenes** | Drive, Radio, Robot, Doubler and Echo units, plus ten scenes that also shape the EQ: Clean, Studio recorded, Podcast, Radio DJ, Phone call, Megaphone, Robot, Monster, Announcer and Cave. Everything plays live through one Web Audio chain. |
+| **Delivery per paragraph** | Natural, Funny, Hype, Dramatic, Calm or Storyteller. A delivery sets how lively the engine reads (its sampling temperature), the beats between sentences and before the punchline, and the pace. |
+| **Delivery takes** | Clone extra recordings of the same voice, like yourself telling a joke, as its Funny or Hype take. Paragraphs with that delivery use the take, because a clone copies how you spoke in the clip. |
+| **Speed without chipmunks** | A master speed control from 0.7× to 1.4× that keeps the pitch (WSOLA time-stretch), and re-voices finished paragraphs without calling the engine again. |
+| **Timing marks** | Type `[pause]`, `[pause 1.5]` or `[beat]` anywhere in the script, or insert them from the toolbar. |
 | **Mastered for shorts** | Exports a 48 kHz 24-bit WAV, measured with ITU-R BS.1770 and brought to −14 LUFS under a −1 dB ceiling. |
 | **Clean before you clone** | ffmpeg cuts rumble below 70 Hz and gently denoises, because the clone copies the room along with the voice. |
 | **Write from the couch** | The studio listens on your Wi-Fi, so you can open it on your phone. |
@@ -38,8 +41,8 @@ Record 30 seconds on your phone. VoxRust Studio clones it, reads your script par
 1. **Record.** 10 to 30 seconds of you talking, in the energy you use for your shorts. A phone `.m4a` is fine.
 2. **Clean.** Leave the clean-up box ticked to cut rumble and noise first.
 3. **Clone.** Pocket TTS turns the clip into a small voice file in `voices/` that you reuse for every script.
-4. **Write.** Paste the full script. Blank lines split it into paragraphs.
-5. **Mix.** Pick a preset or shape the sound yourself.
+4. **Write.** Paste the full script. Blank lines split it into paragraphs. Pick a delivery for each one and drop in beats where the timing matters.
+5. **Mix.** Recall a scene or shape the sound on the console.
 6. **Export.** One click generates anything missing, renders the mix offline and downloads the mastered WAV.
 
 ## Run it on Windows
@@ -65,16 +68,17 @@ Open http://localhost:8000. The engine starts on port 8001 and the terminal prin
 
 | | |
 |---|---|
-| **~280 lines of Rust** | [`src/main.rs`](src/main.rs) on axum and tokio. It starts the engine, serves the page, clones voices and proxies speech requests. There's no database and no accounts: voices are files in a folder. |
-| **One HTML page** | [`src/index.html`](src/index.html) is the whole studio, mixer, loudness meter and WAV writer included. It has no framework and no build step, and it's compiled into the binary. |
+| **~320 lines of Rust** | [`src/main.rs`](src/main.rs) on axum and tokio. It starts the engine, serves the page, clones voices and proxies speech requests. Requests that need a setting the engine's server doesn't take, like temperature, run its CLI instead. There's no database and no accounts: voices are files in a folder. |
+| **One HTML page** | [`src/index.html`](src/index.html) is the whole studio: console, EQ display, time-stretch, loudness meter and WAV writer included. It has no framework and no build step, and it's compiled into the binary. |
 | **Small, fast model** | Kyutai Pocket TTS has about 100M parameters and runs faster than real time on two CPU cores. |
 | **Careful edges** | Voice names are checked before they become file names. Voice files are served only to the engine on this PC. Streamed WAV headers are repaired before playback. Name checks and header repair have unit tests. |
 
 ```
-browser ──► axum :8000 ──► pocket-tts :8001
-   │            │  └─ voices/<name>.safetensors
+browser ──► axum :8000 ──► pocket-tts :8001          (default reads)
+   │            ├──────────► pocket-tts generate     (deliveries with a temperature)
+   │            │  └─ voices/<name>.safetensors, voices/<name>-funny.safetensors …
    │            └─ ffmpeg (clean-up)
-   └─ Web Audio: live FX chain, offline render, LUFS mastering, 24-bit WAV export
+   └─ Web Audio: 12-band EQ + FX chain, spectrum, WSOLA speed, offline render, LUFS mastering, 24-bit WAV export
 ```
 
 ## Use it responsibly

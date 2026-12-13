@@ -169,6 +169,32 @@ async fn voice_file(
 struct TtsRequest {
     text: String,
     voice: Option<String>,
+    /// Sampling temperature; the engine's default is 0.3, higher reads livelier. Only the CLI takes it.
+    temperature: Option<f32>,
+}
+
+// One-shot CLI run, for settings the engine's HTTP API doesn't take. Loads the model each time (~2 s).
+async fn tts_cli(app: &App, text: &str, voice: Option<&str>, temperature: f32) -> Response {
+    static RUN: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let n = RUN.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let out = std::env::temp_dir().join(format!("voxrust-{}-{n}.wav", std::process::id()));
+    let mut cmd = tokio::process::Command::new(app.engine_exe());
+    // `--flag=value` so a script line that starts with "-" can't be read as a flag
+    cmd.args(["generate", "-q"]).arg(format!("--temperature={temperature}")).arg(format!("--text={text}")).arg("--output-path").arg(&out);
+    if let Some(name) = voice {
+        cmd.arg("--voice").arg(app.voice_path(name));
+    }
+    let run = cmd.output().await;
+    let wav = tokio::fs::read(&out).await;
+    let _ = tokio::fs::remove_file(&out).await;
+    match (run, wav) {
+        (Ok(o), Ok(wav)) if o.status.success() => ([(header::CONTENT_TYPE, "audio/wav")], wav).into_response(),
+        (Ok(o), _) => {
+            let log = String::from_utf8_lossy(&o.stderr);
+            fail(StatusCode::BAD_GATEWAY, log.lines().rev().find(|l| !l.trim().is_empty()).unwrap_or("Engine failed"))
+        }
+        (Err(e), _) => fail(StatusCode::INTERNAL_SERVER_ERROR, e),
+    }
 }
 
 async fn tts(State(app): Shared, Json(req): Json<TtsRequest>) -> Response {
@@ -176,8 +202,23 @@ async fn tts(State(app): Shared, Json(req): Json<TtsRequest>) -> Response {
     if text.is_empty() || text.len() > MAX_TEXT {
         return fail(StatusCode::BAD_REQUEST, format!("Text must be 1-{MAX_TEXT} characters"));
     }
+    let voice = req.voice.filter(|v| !v.is_empty());
+    if let Some(t) = req.temperature {
+        if !(0.05..=1.5).contains(&t) {
+            return fail(StatusCode::BAD_REQUEST, "Temperature must be 0.05-1.5");
+        }
+        if voice.as_deref().is_some_and(|v| !valid_name(v)) {
+            return fail(StatusCode::BAD_REQUEST, "bad voice");
+        }
+        if let Some(v) = &voice
+            && tokio::fs::metadata(app.voice_path(v)).await.is_err()
+        {
+            return fail(StatusCode::NOT_FOUND, "Voice not found");
+        }
+        return tts_cli(&app, &text, voice.as_deref(), t).await;
+    }
     let mut form = reqwest::multipart::Form::new().text("text", text);
-    if let Some(name) = req.voice.filter(|v| !v.is_empty()) {
+    if let Some(name) = voice {
         if !valid_name(&name) {
             return fail(StatusCode::BAD_REQUEST, "bad voice");
         }

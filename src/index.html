@@ -8,15 +8,15 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
 <style>
-  /* Studio console look: acoustic-foam room, paper script sheets, a hardware rack for the sound. */
+  /* Acoustic-foam room, paper script sheets, and a digital mixing console for the sound. */
   :root {
     --foam: #e4e8ec; --paper: #fbfcfc; --ink: #13202b; --ink-2: #4f5d6b; --line: #c9d0d6;
-    --plate: #cdd3d9; --plate-hi: #eef1f3; --plate-lo: #aab2ba; --rack: #2b333c; --screen: #0f1a24;
+    --desk: #1f242a; --bay: #272d34; --bay-line: #3a424b; --silk: #9fb0c0; --knob-text: #dde3e8;
     --amber: #f59f00; --green: #2f9e44; --blue: #1d6fd8; --red: #d6336c; --radius: 14px;
   }
   * { box-sizing: border-box; }
   body { margin: 0; font: 400 15px/1.5 "Archivo", system-ui, "Segoe UI", sans-serif; background: var(--foam); color: var(--ink); -webkit-font-smoothing: antialiased; }
-  button, input, textarea { font: inherit; color: inherit; }
+  button, input, textarea, select { font: inherit; color: inherit; }
   button { cursor: pointer; border: 1px solid var(--line); background: var(--paper); border-radius: 9px; padding: 8px 15px; font-weight: 600; }
   button:hover:not(:disabled) { border-color: var(--ink); }
   button:disabled { opacity: .45; cursor: default; }
@@ -28,33 +28,32 @@
   input[type=text], textarea { background: var(--paper); border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px; width: 100%; }
   input[type=text]:focus, textarea:focus { border-color: var(--ink); outline: none; }
   h2 { font-size: 15px; font-weight: 700; font-stretch: 125%; margin: 0 0 12px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .tip { font-size: 12.5px; color: var(--ink-2); }
+  .spacer { flex: 1; }
 
-  /* faders: a cap on a slot, like a mixing desk */
+  /* fader caps on a slot */
   input[type=range] { -webkit-appearance: none; appearance: none; background: none; height: 26px; margin: 0; }
-  input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: #9aa4ae; box-shadow: inset 0 1px 1px #0005; }
-  input[type=range]::-moz-range-track { height: 4px; border-radius: 2px; background: #9aa4ae; }
-  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 24px; margin-top: -10px; border-radius: 3px; border: 1px solid #5f6a74; background: linear-gradient(180deg, #fdfdfd, #c8ced4 45%, #20262d 46%, #20262d 54%, #c8ced4 55%, #eef1f3); box-shadow: 0 2px 3px #0004; }
-  input[type=range]::-moz-range-thumb { width: 14px; height: 24px; border-radius: 3px; border: 1px solid #5f6a74; background: linear-gradient(180deg, #fdfdfd, #c8ced4 45%, #20262d 46%, #20262d 54%, #c8ced4 55%, #eef1f3); }
+  input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: #0c1015; box-shadow: 0 1px 0 #ffffff14; }
+  input[type=range]::-moz-range-track { height: 4px; border-radius: 2px; background: #0c1015; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 26px; margin-top: -11px; border-radius: 3px; border: 1px solid #11151a; background: linear-gradient(90deg, #e9edf0, #aab2ba 45%, #f59f00 46%, #f59f00 54%, #aab2ba 55%, #d5dbe0); box-shadow: 0 3px 4px #000a; }
+  input[type=range]::-moz-range-thumb { width: 14px; height: 26px; border-radius: 3px; border: 1px solid #11151a; background: linear-gradient(90deg, #e9edf0, #aab2ba 45%, #f59f00 46%, #f59f00 54%, #aab2ba 55%, #d5dbe0); }
 
   header { display: flex; align-items: center; gap: 14px; padding: 14px 24px; border-bottom: 1px solid var(--line); background: #e4e8ecdd; backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 3; flex-wrap: wrap; }
   .logo { font-weight: 800; font-stretch: 125%; font-size: 17px; display: flex; align-items: center; gap: 10px; }
   .logo svg { width: 30px; height: 30px; }
-  #title { max-width: 480px; background: transparent; border-color: transparent; font-weight: 700; font-stretch: 112%; font-size: 17px; }
+  #title { max-width: 440px; background: transparent; border-color: transparent; font-weight: 700; font-stretch: 112%; font-size: 17px; }
   #title:hover { border-color: var(--line); }
-  .spacer { flex: 1; }
   .stats { color: var(--ink-2); font-size: 13px; font-variant-numeric: tabular-nums; }
   header .stats { flex: 1 1 0; min-width: 0; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  .layout { display: grid; grid-template-columns: 290px minmax(0, 1fr) 360px; gap: 0; min-height: calc(100vh - 63px); }
-  @media (min-width: 1201px) { /* side panels stay put while the script scrolls */
-    .layout > aside { position: sticky; top: 63px; align-self: start; max-height: calc(100vh - 63px); overflow-y: auto; scrollbar-width: thin; }
-    .layout { min-height: 0; }
-    .layout > aside:first-child { min-height: calc(100vh - 63px); }
-    .fxpanel { min-height: calc(100vh - 63px); }
+  .layout { display: grid; grid-template-columns: 280px minmax(0, 1fr) 500px; min-height: calc(100vh - 63px); }
+  @media (min-width: 1281px) { /* side panels stay put while the script scrolls */
+    .layout > aside { position: sticky; top: 63px; align-self: start; height: calc(100vh - 63px); overflow-y: auto; scrollbar-width: thin; }
   }
-  @media (max-width: 1200px) {
-    .layout { grid-template-columns: 290px minmax(0, 1fr); }
-    .fxpanel { grid-column: 1 / -1; }
+  @media (max-width: 1280px) {
+    .layout { grid-template-columns: 280px minmax(0, 1fr); }
+    .console { grid-column: 1 / -1; display: grid !important; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); align-items: start; }
   }
   aside { padding: 22px; display: flex; flex-direction: column; gap: 28px; border-right: 1px solid var(--line); }
   .voices { display: flex; flex-direction: column; gap: 6px; }
@@ -68,19 +67,26 @@
   .clone > label { font-size: 13px; color: var(--ink-2); }
   .check { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--ink-2); cursor: pointer; }
   .check input { accent-color: var(--ink); margin-top: 3px; }
+  .takes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -2px 0 4px 12px; }
+  .take { display: inline-flex; align-items: center; gap: 2px; padding: 1px 2px 1px 10px; border-radius: 99px; background: var(--ink); color: var(--amber); font-size: 12px; font-weight: 700; }
+  .take button { color: #c8d0d7; padding: 1px 7px; font-size: 11px; }
+  .clone select.pill { width: 100%; }
   .drop { border: 1.5px dashed #9aa4ae; border-radius: 11px; padding: 14px; color: var(--ink-2); font-size: 13px; background: #fff6; }
   .drop input { width: 100%; margin-top: 8px; font-size: 13px; }
-  .tip { font-size: 12.5px; color: var(--ink-2); }
-  .mix { display: flex; flex-direction: column; gap: 6px; }
-  .knob { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; font-size: 13px; }
-  .knob input { grid-column: 1 / -1; width: 100%; }
-  .knob output { color: var(--ink-2); font-variant-numeric: tabular-nums; }
 
-  main { padding: 28px clamp(16px, 4vw, 52px) 60px; width: 100%; max-width: 900px; justify-self: center; }
-  .intro { margin-bottom: 22px; }
+  /* ---------- script ---------- */
+  main { padding: 28px clamp(16px, 3vw, 44px) 60px; width: 100%; max-width: 900px; justify-self: center; }
+  .intro { margin-bottom: 20px; }
   .intro h1 { font-size: clamp(26px, 3vw, 36px); font-stretch: 125%; font-weight: 800; line-height: 1.05; margin: 0 0 8px; }
   .intro p { margin: 0; color: var(--ink-2); max-width: 60ch; }
-  .toolbar { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .toolbar .sep { width: 1px; align-self: stretch; background: var(--line); margin: 2px 4px; }
+  .toolbar label { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); font-weight: 600; }
+  .markup-tip { margin: 10px 0 18px; }
+  .markup-tip code { background: #fff; border: 1px solid var(--line); border-radius: 5px; padding: 0 5px; font-size: 12px; color: var(--ink); }
+  select.pill { appearance: none; border: 1px solid var(--line); border-radius: 99px; padding: 6px 30px 6px 13px; font-weight: 600; font-size: 13px; cursor: pointer;
+    background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2313202b' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") no-repeat right 12px center; }
+  select.pill:hover { border-color: var(--ink); }
   #blocks { counter-reset: para; }
   .block { counter-increment: para; position: relative; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 18px 14px 62px; margin-bottom: 12px; box-shadow: 0 1px 0 #fff inset, 0 8px 24px -18px #13202b55; }
   .block::before { content: counter(para); position: absolute; left: 18px; top: 14px; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font-weight: 800; font-stretch: 125%; background: var(--foam); color: var(--ink-2); }
@@ -89,51 +95,96 @@
   .block-head { position: absolute; top: 10px; right: 10px; display: flex; gap: 2px; }
   .block textarea { border: none; background: transparent; padding: 2px 110px 2px 0; resize: none; min-height: 52px; font-size: 17px; line-height: 1.65; overflow: hidden; }
   .block-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; padding-top: 10px; border-top: 1px dashed var(--line); }
-  .block audio { height: 34px; flex: 1; min-width: 200px; max-width: 420px; }
+  .block-foot .dyn { display: contents; }
+  .block audio { height: 34px; flex: 1; min-width: 120px; max-width: 380px; }
   .badge { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; padding: 3px 10px 3px 8px; border-radius: 99px; background: var(--foam); color: var(--ink-2); white-space: nowrap; }
   .badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #9aa4ae; }
   .badge.busy::before { display: none; }
   .badge.ready { color: #24713a; } .badge.ready::before { background: var(--green); box-shadow: 0 0 7px var(--green); }
-  .badge.busy { color: #a86a00; }
-  .badge.stale { color: #a86a00; } .badge.stale::before { background: var(--amber); box-shadow: 0 0 7px var(--amber); }
+  .badge.busy, .badge.stale { color: #a86a00; }
+  .badge.stale::before { background: var(--amber); box-shadow: 0 0 7px var(--amber); }
   .badge.error { color: var(--red); } .badge.error::before { background: var(--red); box-shadow: 0 0 7px var(--red); }
   .err { color: var(--red); font-size: 13px; width: 100%; }
   .add { width: 100%; border: 1.5px dashed #9aa4ae; color: var(--ink-2); background: transparent; padding: 14px; border-radius: var(--radius); }
   .spin { display: inline-block; width: 10px; height: 10px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; vertical-align: -1px; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  /* ---------- the rack ---------- */
-  .fxpanel { background: var(--rack); border-right: none; padding: 16px; gap: 10px; }
-  .fxpanel h2 { color: #aeb8c2; font-size: 12.5px; margin: 8px 4px 8px; }
-  .fxpanel section:first-child h2 { margin-top: 0; }
-  .unit, .fx, .presets { position: relative; background: linear-gradient(180deg, var(--plate-hi), var(--plate) 40%, var(--plate-lo)); border-radius: 6px; padding: 14px 34px; }
-  .unit::before, .unit::after, .fx::before, .fx::after, .presets::before, .presets::after { content: ""; position: absolute; top: 14px; width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #f5f7f8, #8c959e 70%); box-shadow: inset 0 0 0 1px #6b747d; }
-  .unit::before, .fx::before, .presets::before { left: 12px; }
-  .unit::after, .fx::after, .presets::after { right: 12px; }
-  .screen { background: var(--screen); border-radius: 6px; height: 110px; box-shadow: inset 0 2px 8px #000a; overflow: hidden; }
-  .screen canvas { width: 100%; height: 100%; display: block; }
-  .readouts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-  .readout { background: var(--screen); color: #ffd27a; border-radius: 6px; padding: 7px 10px; font-size: 12px; box-shadow: inset 0 2px 6px #000a; font-variant-numeric: tabular-nums; }
-  .readout b { display: block; font-size: 20px; font-stretch: 125%; color: #ffe2a8; font-weight: 700; }
-  .presets { display: flex; flex-wrap: wrap; gap: 7px; }
-  .presets button { font-size: 13px; padding: 8px 11px 7px 10px; display: inline-flex; align-items: center; gap: 7px; background: linear-gradient(180deg, #fbfcfc, #dfe4e8); border: 1px solid #8f99a3; border-bottom-width: 3px; border-radius: 7px; }
-  .presets button:active { transform: translateY(1px); border-bottom-width: 2px; }
-  .presets button::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #8b949c; box-shadow: inset 0 1px 1px #0004; }
-  .presets button[aria-pressed="true"]::before { background: var(--amber); box-shadow: 0 0 7px var(--amber); }
-  .rack { display: flex; flex-direction: column; gap: 6px; }
-  .fx { display: flex; flex-direction: column; gap: 6px; padding-top: 11px; padding-bottom: 11px; }
-  .fx::before, .fx::after { top: 15px; }
-  .fx-head { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 0 9px; cursor: pointer; }
-  .fx-head input { accent-color: var(--ink); margin: 0; }
-  .fx-head strong { grid-column: 3; grid-row: 1; font-stretch: 125%; }
-  .fx-head .tip { grid-column: 3; color: #46525e; }
-  .led { width: 9px; height: 9px; border-radius: 50%; background: #8b949c; grid-column: 2; grid-row: 1; box-shadow: inset 0 1px 1px #0004; }
-  .fx.on .led { background: var(--green); box-shadow: 0 0 8px var(--green); }
-  .fx:not(.on) .knob { display: none; }
-  .fx .knob output, .unit .tip { color: #3c4854; }
-  .unit .check { color: var(--ink); }
+  /* ---------- the console ---------- */
+  .console { background: linear-gradient(180deg, #2a3038, var(--desk) 240px); color: var(--knob-text); border-right: none; padding: 14px; gap: 12px; }
+  .bay { background: var(--bay); border: 1px solid var(--bay-line); border-radius: 10px; padding: 12px 14px 14px; box-shadow: inset 0 1px 0 #ffffff12, 0 2px 0 #00000080; }
+  .bay h2 { color: var(--silk); font-size: 12.5px; display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
+  .bay h2 .tip { color: #6f7f8e; font-stretch: 100%; font-weight: 500; }
+  .console button { background: linear-gradient(180deg, #3a434d, #2f363e); border: 1px solid #4a545f; border-bottom-color: #1a1f24; color: var(--knob-text); font-size: 12.5px; padding: 6px 11px; border-radius: 7px; }
+  .console button:hover:not(:disabled) { border-color: #8494a3; }
+  .console .tip { color: #8696a5; }
+  .console-tip { padding: 0 4px; }
 
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .lcdrow { display: grid; grid-template-columns: 1fr 16px; gap: 8px; }
+  .lcd { height: 150px; border-radius: 6px; background: radial-gradient(120% 140% at 50% 0%, #15293d, #0a1520); border: 1px solid #000; box-shadow: inset 0 0 0 1px #29405500, inset 0 4px 16px #000c; overflow: hidden; }
+  .lcd canvas { width: 100%; height: 100%; display: block; }
+  .meter { --mh: 150px; position: relative; height: var(--mh); border-radius: 3px; border: 1px solid #000; overflow: hidden;
+    background: repeating-linear-gradient(to top, #0000 0 6px, #0a0f14 6px 8px), linear-gradient(to top, #173d24 0 62%, #4d3e10 62% 84%, #4d1724 84%); }
+  .meter i, .meter b { position: absolute; left: 0; right: 0; bottom: 0; }
+  .meter i { height: calc(var(--lvl, 0) * 100%); background: repeating-linear-gradient(to top, #0000 0 6px, #0a0f14 6px 8px), linear-gradient(to top, #37d67a 0 62%, #ffc53d 62% 84%, #ff4d6d 84%); background-size: 100% var(--mh); background-position: bottom; }
+  .meter b { height: 2px; bottom: calc(var(--hold, 0) * 100% - 2px); background: #fff; opacity: .85; }
+  .readouts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .readout { background: #0a1520; color: #ffd27a; border-radius: 6px; padding: 6px 10px; font-size: 11.5px; box-shadow: inset 0 2px 6px #000a; border: 1px solid #000; font-variant-numeric: tabular-nums; }
+  .readout b { display: block; font-size: 19px; font-stretch: 125%; color: #ffe2a8; font-weight: 700; line-height: 1.2; }
+
+  /* rotary knobs: drag up/down, scroll, or arrow keys on the hidden range input */
+  .knobs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 6px; }
+  .rot { --a: -135deg; display: grid; justify-items: center; gap: 3px; text-align: center; font-size: 11.5px; position: relative; isolation: isolate; }
+  .rot label { color: var(--silk); font-weight: 600; line-height: 1.2; }
+  .rot output { color: #ffd27a; font-size: 11px; font-variant-numeric: tabular-nums; }
+  .dial { --d: 44px; width: var(--d); height: var(--d); border-radius: 50%; position: relative; cursor: ns-resize; touch-action: none; margin: 6px 0 2px;
+    background: radial-gradient(circle at 50% 30%, #626c77, #343b43 55%, #23292f); box-shadow: 0 4px 6px #000a, inset 0 1px 1px #ffffff40; }
+  .dial::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; z-index: -1;
+    background: conic-gradient(from -135deg, var(--amber) 0 calc(var(--a) + 135deg), #11161b 0 270deg, transparent 0);
+    -webkit-mask: radial-gradient(circle, transparent calc(var(--d) / 2 + 1px), #000 calc(var(--d) / 2 + 2px)); mask: radial-gradient(circle, transparent calc(var(--d) / 2 + 1px), #000 calc(var(--d) / 2 + 2px)); }
+  .dial::after { content: ""; position: absolute; left: 50%; top: 4px; width: 3px; height: calc(var(--d) / 2 - 8px); margin-left: -1.5px; border-radius: 2px; background: #f5f7f8;
+    transform-origin: 50% calc(var(--d) / 2 - 4px); transform: rotate(var(--a)); }
+  .rot:has(input:focus-visible) .dial { outline: 3px solid #4ea1ff; outline-offset: 7px; }
+  .rot.small .dial { --d: 34px; }
+  .rot.big .dial { --d: 64px; }
+  .rot.big output { font-size: 15px; font-weight: 700; }
+
+  /* vertical faders: a rotated range in a slot */
+  .vfader { display: grid; justify-items: center; gap: 4px; font-size: 11px; }
+  .vfader output { color: #ffd27a; font-variant-numeric: tabular-nums; font-size: 10.5px; height: 14px; }
+  .vfader label { color: var(--silk); font-weight: 600; }
+  .slot { --h: 132px; position: relative; width: 30px; height: var(--h);
+    background: linear-gradient(90deg, #0000 13px, #0c1015 13px 17px, #0000 17px), repeating-linear-gradient(to bottom, #4a545f 0 1px, #0000 1px calc(var(--h) / 8)); }
+  .slot::after { content: ""; position: absolute; left: 3px; right: 3px; top: 50%; height: 1px; background: #8494a3; }
+  .slot input { position: absolute; left: 50%; top: 50%; width: var(--h); transform: translate(-50%, -50%) rotate(-90deg); }
+  .slot input::-webkit-slider-runnable-track { background: transparent; box-shadow: none; }
+  .geq { display: grid; grid-template-columns: repeat(12, 1fr); gap: 0; }
+
+  .presets { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .presets button { display: flex; align-items: center; gap: 6px; padding: 7px 8px; font-size: 12px; text-align: left; line-height: 1.15; }
+  .presets button::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: #11161b; }
+  .presets button[aria-pressed="true"]::before { background: var(--amber); box-shadow: 0 0 7px var(--amber); }
+  .presets button[aria-pressed="true"] { border-color: #8a6a2a; }
+
+  .rack { display: flex; flex-direction: column; gap: 8px; }
+  .fx { display: grid; grid-template-columns: 150px 1fr; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; background: #20262c; border: 1px solid #333b44; }
+  .fx-head { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+  .fx-head .sw { flex: none; width: 30px; height: 22px; border-radius: 5px; display: grid; place-items: center; background: linear-gradient(180deg, #3a434d, #2a3138); border: 1px solid #11161b; }
+  .fx-head .led { width: 9px; height: 9px; border-radius: 50%; background: #11161b; }
+  .fx.on .led { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .fx-head:has(input:focus-visible) .sw { outline: 3px solid #4ea1ff; outline-offset: 2px; }
+  .fx-head strong { display: block; font-stretch: 125%; font-size: 13.5px; }
+  .fx-head .tip { display: block; font-size: 11.5px; line-height: 1.25; }
+  .fx .knobrow { display: flex; justify-content: flex-end; gap: 12px; }
+  .fx:not(.on) .knobrow { opacity: .4; }
+
+  .masterrow { display: grid; grid-template-columns: auto auto 1fr; gap: 18px; align-items: center; }
+  .switch { display: inline-flex; align-items: center; gap: 9px; cursor: pointer; font-weight: 700; font-stretch: 112%; font-size: 13px; }
+  .switch input { appearance: none; width: 40px; height: 22px; border-radius: 99px; background: #11161b; border: 1px solid #4a545f; position: relative; margin: 0; cursor: pointer; }
+  .switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #8494a3; transition: transform .15s; }
+  .switch input:checked { background: #2c5f3a; border-color: var(--green); }
+  .switch input:checked::after { transform: translateX(18px); background: #dff7e6; }
+  @media (prefers-reduced-motion: reduce) { .switch input::after { transition: none; } }
+
   dialog { background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); width: min(660px, 92vw); padding: 24px; box-shadow: 0 30px 60px -20px #13202b88; }
   dialog::backdrop { background: #13202b99; backdrop-filter: blur(3px); }
   dialog strong { font-size: 20px; font-stretch: 125%; }
@@ -142,10 +193,14 @@
 
   @media (max-width: 760px) {
     .layout { grid-template-columns: 1fr; }
+    .console { grid-template-columns: 1fr; }
     aside { border-right: none; border-bottom: 1px solid var(--line); }
     #title { max-width: 100%; order: 5; }
     .block { padding-left: 18px; padding-top: 52px; }
     .block textarea { padding-right: 0; }
+    .presets { grid-template-columns: repeat(3, 1fr); }
+    .fx { grid-template-columns: 1fr; }
+    .fx .knobrow { justify-content: flex-start; }
   }
 </style>
 </head>
@@ -177,18 +232,12 @@
           <label for="vfile">Recording: 10 to 30 s, phone .m4a, .mp3 or .wav</label>
           <input id="vfile" type="file" accept="audio/*,.m4a" required>
         </div>
+        <label for="vtake">This recording is</label>
+        <select id="vtake" class="pill"><option value="">A new voice</option></select>
         <label class="check"><input type="checkbox" id="vclean" checked> Clean up the recording first (denoise and rumble cut)</label>
         <button class="primary" id="cloneBtn">Clone voice</button>
-        <div class="tip" id="cloneMsg" role="status" aria-live="polite">Record in a quiet room, in the energy you use for your shorts. Only the first 30 s are used.</div>
+        <div class="tip" id="cloneMsg" role="status" aria-live="polite">Record in a quiet room. Only the first 30 s are used. The clone copies how you speak in the clip, so for Funny, record a take of yourself telling a joke the way a comedy storyteller would.</div>
       </form>
-    </section>
-    <section>
-      <h2>Sound</h2>
-      <div class="mix" id="mix"></div>
-      <div class="row" style="justify-content:space-between;align-items:center;margin-top:8px">
-        <span class="tip">Applies live and in the export. Double-click a fader to reset it.</span>
-        <button type="button" class="ghost" id="mixReset">Reset</button>
-      </div>
     </section>
   </aside>
 
@@ -199,38 +248,60 @@
     </div>
     <div class="toolbar">
       <button id="paste">Paste full script</button>
+      <span class="sep" aria-hidden="true"></span>
+      <button id="insPause" title="Insert a 0.6 s pause at the cursor">Insert pause</button>
+      <button id="insBeat" title="Insert a 0.25 s comic beat at the cursor">Insert beat</button>
+      <span class="sep" aria-hidden="true"></span>
+      <label>Delivery for all <select id="styleAll" class="pill"><option value="">Choose…</option></select></label>
+      <span class="spacer"></span>
       <button id="clear" class="ghost">Clear project</button>
     </div>
+    <p class="tip markup-tip">Type <code>[pause]</code>, <code>[pause 1.5]</code> or <code>[beat]</code> anywhere for a timed silence. A delivery like Funny reads livelier, holds a beat before the last line, and uses your Funny take of the voice if you've recorded one.</p>
     <div id="blocks"></div>
     <button class="add" id="add">Add paragraph</button>
   </main>
 
-  <aside class="fxpanel" aria-label="FX control panel">
-    <section>
-      <h2>Output</h2>
-      <div class="unit">
-        <div class="screen"><canvas id="scope" role="img" aria-label="Live output waveform"></canvas></div>
-        <div class="readouts">
-          <div class="readout"><b id="peakOut">−∞</b>dBFS peak</div>
-          <div class="readout"><b id="lufsOut">−14.0</b>LUFS target</div>
+  <aside class="console" aria-label="Mixer console">
+    <section class="bay">
+      <h2>Output <span class="tip">Spectrum with the EQ curve</span></h2>
+      <div class="lcdrow">
+        <div class="lcd"><canvas id="screen" role="img" aria-label="Live spectrum with the EQ curve drawn over it"></canvas></div>
+        <div class="meter" id="meter" aria-hidden="true"><i></i><b></b></div>
+      </div>
+      <div class="readouts">
+        <div class="readout"><b id="peakOut">−∞</b>dBFS peak</div>
+        <div class="readout"><b id="lufsOut">−14.0</b><span id="lufsLabel">LUFS target</span></div>
+        <div class="readout"><b id="speedOut">1.00×</b>speed</div>
+      </div>
+    </section>
+    <section class="bay">
+      <h2>12-band graphic EQ <span class="tip">dB</span><span class="spacer"></span><button type="button" id="geqFlat">Flat</button></h2>
+      <div class="geq" id="geq" role="group" aria-label="12-band graphic EQ"></div>
+    </section>
+    <section class="bay">
+      <h2>Channel <span class="spacer"></span><button type="button" id="mixReset">Reset</button></h2>
+      <div class="knobs" id="mix"></div>
+    </section>
+    <section class="bay">
+      <h2>Scenes</h2>
+      <div class="presets" id="presets"></div>
+    </section>
+    <section class="bay">
+      <h2>FX</h2>
+      <div class="rack" id="fx"></div>
+    </section>
+    <section class="bay">
+      <h2>Master</h2>
+      <div class="masterrow">
+        <div id="speedKnob"></div>
+        <div id="masterFader"></div>
+        <div>
+          <label class="switch"><input type="checkbox" id="masterOn"> −14 LUFS master</label>
+          <div class="tip" id="masterMsg" role="status" aria-live="polite" style="margin-top:8px">Loudness for shorts with a −1 dB peak limit. Exports are 48 kHz 24-bit WAV.</div>
         </div>
       </div>
     </section>
-    <section>
-      <h2>Presets</h2>
-      <div class="presets" id="presets"></div>
-    </section>
-    <section>
-      <h2>FX rack</h2>
-      <div class="rack" id="fx"></div>
-    </section>
-    <section>
-      <h2>Master</h2>
-      <div class="unit">
-        <label class="check"><input type="checkbox" id="masterOn"> Loudness to −14 LUFS with a −1 dB peak limit, the standard for shorts</label>
-        <div class="tip" id="masterMsg" role="status" aria-live="polite" style="margin-top:6px">Exports are 48 kHz 24-bit WAV.</div>
-      </div>
-    </section>
+    <p class="tip console-tip">Drag a knob up or down, scroll on it, or use the arrow keys. Double-click any control to reset it. Speed keeps the pitch; Pitch is tape-style, so lower is also slower.</p>
   </aside>
 </div>
 
@@ -249,45 +320,148 @@
 <script>
 const $ = (id) => document.getElementById(id);
 const KEY = 'voice-studio'; // old name kept so saved projects still load
-const newBlock = (text = '') => ({ id: crypto.randomUUID ? crypto.randomUUID() : String(Math.random()), text });
+const newBlock = (text = '') => ({ id: crypto.randomUUID ? crypto.randomUUID() : String(Math.random()), text, style: 'Natural' });
 const state = JSON.parse(localStorage.getItem(KEY) || 'null') || { title: 'Untitled short', voice: '', blocks: [newBlock()] };
-const rt = new Map(); // block id -> { status, wav, url, dur, text, voice, msg } (audio is not persisted)
+state.speed ??= 1;
+const rt = new Map(); // block id -> { status, raw, samples, rate, url, dur, text, voice, style, msg } (audio is not persisted)
 const run = (b) => rt.get(b.id) || rt.set(b.id, { status: 'idle' }).get(b.id);
 const save = () => localStorage.setItem(KEY, JSON.stringify(state));
 const say = (msg) => { $('announce').textContent = msg; };
 
-// ---------- sound mix: one Web Audio chain, used live on the players and offline for export ----------
+// ---------- delivery: how a paragraph is read ----------
+// The engine has no emotion switch. What moves its delivery, strongest first:
+//  1. the recording the voice was cloned from (a "take": me-funny is "me" telling a joke), see voiceFor()
+//  2. temperature: 0.3 is the engine's flat, safe default; higher reads with more variation
+//  3. timing: beats between sentences and a longer one before the punchline (the last sentence)
+const STYLES = {
+  Natural: { speed: 1, pitch: 0 },
+  Funny: { speed: 1.04, pitch: 0, temp: 0.75, gap: 0.3, punch: 0.75 },
+  Hype: { speed: 1.1, pitch: 0.5, temp: 0.65, bang: true, gap: 0.1 },
+  Dramatic: { speed: 0.9, pitch: -0.5, temp: 0.5, dots: true, gap: 0.5, punch: 0.9 },
+  Calm: { speed: 0.93, pitch: 0, temp: 0.25, gap: 0.25 },
+  Storyteller: { speed: 0.98, pitch: 0, temp: 0.55, gap: 0.35, punch: 0.5 },
+};
+const styleOf = (b) => (STYLES[b.style] ? b.style : 'Natural');
+
+function styleText(text, s) {
+  let t = text;
+  if (s.bang) t = t.replace(/\.(?=\s|$)/g, '!');
+  if (s.dots) t = t.replace(/,\s+/g, '... ');
+  if (s.gap || s.punch) {
+    const ends = [...t.matchAll(/([.!?…]+["')\]]*)\s+(?=[^\s[])/g)]; // sentence ends not already followed by a mark
+    let out = '', last = 0;
+    ends.forEach((m, i) => {
+      const pause = i === ends.length - 1 && s.punch ? s.punch : s.gap;
+      out += t.slice(last, m.index) + m[1] + (pause ? ` [pause ${pause}] ` : ' ');
+      last = m.index + m[0].length;
+    });
+    t = out + t.slice(last);
+  }
+  return t;
+}
+
+let voiceNames = []; // every saved voice file, takes included
+const takeName = (voice, style) => `${voice}-${style.toLowerCase()}`;
+// A paragraph uses the voice's take for its delivery when you've recorded one.
+const voiceFor = (voice, style) => (voice && style !== 'Natural' && voiceNames.includes(takeName(voice, style)) ? takeName(voice, style) : voice);
+
+// "Hi [pause 1.5] there [beat]" -> [{text:'Hi'}, {pause:1.5}, {text:'there'}, {pause:0.25}]
+function parseScript(text) {
+  const parts = [], re = /\[(pause|beat)(?:\s+(\d+(?:\.\d+)?)\s*s?)?\]/gi;
+  let last = 0;
+  const words = (s) => { s = s.trim(); if (/[\p{L}\p{N}]/u.test(s)) parts.push({ text: s }); };
+  for (const m of text.matchAll(re)) {
+    words(text.slice(last, m.index));
+    parts.push({ pause: m[2] ? Math.min(5, Number(m[2])) : m[1].toLowerCase() === 'beat' ? 0.25 : 0.6 });
+    last = m.index + m[0].length;
+  }
+  words(text.slice(last));
+  return parts;
+}
+
+// ---------- speed and pitch: WSOLA time-stretch, plus resampling for pitch ----------
+function stretch(x, rate, factor) { // factor > 1 is faster (shorter); pitch is kept
+  if (Math.abs(factor - 1) < 0.005) return x;
+  const N = 2 * Math.round(rate * 0.02), Hs = N / 2, Ha = Hs * factor, tol = Math.round(rate * 0.008);
+  const outLen = Math.floor(x.length / factor), y = new Float32Array(outLen + N), wsum = new Float32Array(outLen + N);
+  const win = Float32Array.from({ length: N }, (_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / N));
+  let prev = 0;
+  for (let k = 0; k * Hs < outLen; k++) {
+    const nominal = Math.round(k * Ha);
+    let best = Math.min(nominal, x.length - 1);
+    if (k > 0) { // pick the nearby frame that best continues the previous one, so the waveform stays in phase
+      const target = prev + Hs;
+      let bestScore = -Infinity;
+      for (let d = -tol; d <= tol; d += 2) {
+        const c = nominal + d;
+        if (c < 0 || c + N > x.length) continue;
+        let s = 0;
+        for (let i = 0; i < N; i += 4) s += x[c + i] * (x[target + i] || 0);
+        if (s > bestScore) { bestScore = s; best = c; }
+      }
+    }
+    const o = k * Hs;
+    for (let i = 0; i < N && best + i < x.length; i++) { y[o + i] += x[best + i] * win[i]; wsum[o + i] += win[i]; }
+    prev = best;
+  }
+  for (let i = 0; i < outLen; i++) y[i] = wsum[i] > 1e-3 ? y[i] / wsum[i] : 0;
+  return y.subarray(0, outLen);
+}
+
+function resample(y, p) { // read p times faster: pitch up by p, length / p
+  const out = new Float32Array(Math.floor(y.length / p));
+  for (let i = 0; i < out.length; i++) {
+    const t = i * p, j = Math.floor(t), f = t - j;
+    out[i] = y[j] * (1 - f) + (y[j + 1] ?? y[j]) * f;
+  }
+  return out;
+}
+
+function shape(x, rate, speed, semis) { // final length = length / speed, pitch moved by semis
+  const p = 2 ** (semis / 12), y = stretch(x, rate, speed / p);
+  return p === 1 ? y : resample(y, p);
+}
+
+// ---------- the mix: one Web Audio chain, used live on the players and offline for export ----------
+const GEQ_F = [63, 100, 160, 250, 400, 630, 1000, 1600, 2500, 4000, 6300, 10000];
+const GEQ = GEQ_F.map((f, i) => [`geq${i}`, f >= 1000 ? `${f / 1000}k` : String(f), -12, 12, 0.5, 'dB']);
 const MIX0 = {
   volume: 0, pitch: 0, lowcut: 20, bass: 0, presence: 0, air: 0, comp: 0, room: 0,
   driveOn: false, drive: 40, radioOn: false, radio: 50, robotOn: false, robotHz: 60, robotMix: 60,
   chorusOn: false, chorusDepth: 40, chorusMix: 50, echoOn: false, echoTime: 250, echoFb: 30, echoMix: 25,
+  ...Object.fromEntries(GEQ.map(([k]) => [k, 0])),
 };
 state.mix = { ...MIX0, ...state.mix };
 const FX_UNITS = [ // id, name, description, knobs
   ['drive', 'Drive', 'Warm saturation to grit', [['drive', 'Amount', 0, 100, 1, '%']]],
-  ['radio', 'Radio', 'Phone / walkie-talkie band', [['radio', 'Narrow', 0, 100, 1, '%']]],
+  ['radio', 'Radio', 'Phone or walkie-talkie band', [['radio', 'Narrow', 0, 100, 1, '%']]],
   ['robot', 'Robot', 'Ring modulator', [['robotHz', 'Tone', 20, 200, 1, 'Hz'], ['robotMix', 'Mix', 0, 100, 1, '%']]],
-  ['chorus', 'Doubler', 'Chorus, thickens the voice', [['chorusDepth', 'Depth', 0, 100, 1, '%'], ['chorusMix', 'Mix', 0, 100, 1, '%']]],
+  ['chorus', 'Doubler', 'Chorus that thickens the voice', [['chorusDepth', 'Depth', 0, 100, 1, '%'], ['chorusMix', 'Mix', 0, 100, 1, '%']]],
   ['echo', 'Echo', 'Delay with feedback', [['echoTime', 'Time', 50, 800, 10, 'ms'], ['echoFb', 'Feedback', 0, 80, 1, '%'], ['echoMix', 'Mix', 0, 100, 1, '%']]],
 ];
+const g = (...db) => Object.fromEntries(db.map((v, i) => [`geq${i}`, v]));
 const PRESETS = { // applied on top of MIX0, so anything not listed is reset
   Clean: {},
   // classic vocal booth chain: low cut, gentle body + presence + air, steady compression, dry room
-  'Studio recorded': { lowcut: 90, bass: 2, presence: 3, air: 3, comp: 45 },
-  Podcast: { bass: 3, presence: 3, air: 2, comp: 50 },
-  'Radio DJ': { volume: 1, bass: 5, presence: 4, comp: 70, driveOn: true, drive: 20 },
-  'Phone call': { radioOn: true, radio: 75, driveOn: true, drive: 30, comp: 40 },
-  Megaphone: { presence: 6, radioOn: true, radio: 55, driveOn: true, drive: 75, comp: 60 },
+  'Studio recorded': { lowcut: 90, bass: 2, presence: 3, air: 3, comp: 45, ...g(0, -1, -1.5, -1, 0, 0, 0, 1, 1.5, 1, 0.5, 1) },
+  Podcast: { bass: 3, presence: 3, air: 2, comp: 50, ...g(1, 1.5, 0, -1.5, -1, 0, 0.5, 1.5, 1.5, 1, 0, 0) },
+  'Radio DJ': { volume: 1, bass: 5, presence: 4, comp: 70, driveOn: true, drive: 20, ...g(3, 4, 2, -1, -2, 0, 0, 1, 2, 2, 1, 1) },
+  'Phone call': { radioOn: true, radio: 75, driveOn: true, drive: 30, comp: 40, ...g(-12, -12, -8, -3, 0, 2, 3, 3, 1, -6, -12, -12) },
+  Megaphone: { presence: 6, radioOn: true, radio: 55, driveOn: true, drive: 75, comp: 60, ...g(-12, -10, -6, 0, 3, 5, 5, 4, 0, -8, -12, -12) },
   Robot: { robotOn: true, robotHz: 55, robotMix: 75, chorusOn: true, chorusDepth: 30, chorusMix: 40 },
-  Monster: { pitch: -4, bass: 6, driveOn: true, drive: 35, room: 20 },
+  Monster: { pitch: -4, bass: 6, driveOn: true, drive: 35, room: 20, ...g(4, 5, 3, 0, -1, -2, -2, -1, 0, -2, -4, -6) },
   Announcer: { bass: 4, comp: 60, room: 35, echoOn: true, echoTime: 260, echoFb: 30, echoMix: 22 },
   Cave: { room: 60, echoOn: true, echoTime: 420, echoFb: 50, echoMix: 35 },
 };
 const KNOBS = [ // key, label, min, max, step, unit
-  ['volume', 'Volume', -12, 12, 0.5, 'dB'], ['pitch', 'Pitch (tape: lower = slower)', -4, 4, 0.5, 'st'],
-  ['lowcut', 'Low cut (20 = off)', 20, 300, 5, 'Hz'], ['bass', 'Bass · 150 Hz', -12, 12, 0.5, 'dB'], ['presence', 'Presence · 3 kHz', -12, 12, 0.5, 'dB'],
-  ['air', 'Air · 9 kHz', -12, 12, 0.5, 'dB'], ['comp', 'Compression', 0, 100, 1, '%'], ['room', 'Room reverb', 0, 100, 1, '%'],
+  ['volume', 'Master', -12, 12, 0.5, 'dB'], ['pitch', 'Pitch', -4, 4, 0.5, 'st'], ['lowcut', 'Low cut', 20, 300, 5, 'Hz'],
+  ['bass', 'Bass', -12, 12, 0.5, 'dB'], ['presence', 'Presence', -12, 12, 0.5, 'dB'], ['air', 'Air', -12, 12, 0.5, 'dB'],
+  ['comp', 'Comp', 0, 100, 1, '%'], ['room', 'Room', 0, 100, 1, '%'],
 ];
+const HINTS = { pitch: 'Tape-style pitch: lower is also slower', lowcut: 'High-pass filter; 20 Hz is off', bass: 'Shelf at 150 Hz', presence: 'Bell at 3 kHz', air: 'Shelf at 9 kHz', comp: 'Compression', room: 'Room reverb' };
+const SPEED = ['speed', 'Speed', 0.7, 1.4, 0.05, '×'];
+const SPEC = Object.fromEntries([...KNOBS, ...GEQ, ...FX_UNITS.flatMap((u) => u[3]), SPEED].map((k) => [k[0], k]));
+const DEFAULTS = { ...MIX0, speed: 1 };
 const rateOf = (m) => 2 ** (m.pitch / 12);
 
 function impulse(ctx, seconds = 1.8) {
@@ -299,10 +473,11 @@ function impulse(ctx, seconds = 1.8) {
   return buf;
 }
 
-// bass -> presence -> air -> compressor -> drive -> radio -> robot -> doubler -> echo -> out (+ reverb send)
+// low cut -> 12-band EQ -> bass -> presence -> air -> compressor -> drive -> radio -> robot -> doubler -> echo -> out (+ reverb send)
 function buildChain(ctx, live) {
   const n = {
     lowcut: new BiquadFilterNode(ctx, { type: 'highpass', Q: 0.7 }),
+    geq: GEQ_F.map((frequency) => new BiquadFilterNode(ctx, { type: 'peaking', frequency, Q: 2.1 })), // ~2/3-octave bands
     bass: new BiquadFilterNode(ctx, { type: 'lowshelf', frequency: 150 }),
     presence: new BiquadFilterNode(ctx, { type: 'peaking', frequency: 3000, Q: 0.9 }),
     air: new BiquadFilterNode(ctx, { type: 'highshelf', frequency: 9000 }),
@@ -312,6 +487,7 @@ function buildChain(ctx, live) {
     // master limiter, like a mixer's main bus: catches peaks from any knob combination
     limiter: new DynamicsCompressorNode(ctx, { threshold: -1.5, knee: 0, ratio: 20, attack: 0.002, release: 0.1 }),
   };
+  n.eq = [n.lowcut, ...n.geq, n.bass, n.presence, n.air];
   // each FX unit: in -> dry -> out and in -> effect -> wet -> out, so on/off is just two gains (no re-wiring while playing)
   const unit = (fxIn, fxOut = fxIn) => {
     const u = { in: new GainNode(ctx), dry: new GainNode(ctx), wet: new GainNode(ctx), out: new GainNode(ctx) };
@@ -333,7 +509,7 @@ function buildChain(ctx, live) {
   carrier.start(); lfo.start();
   const fx = { drive: unit(shaper), radio: unit(hp, lp), robot: unit(ring), chorus: unit(chorusDelay), echo: unit(echoDelay) };
 
-  n.lowcut.connect(n.bass).connect(n.presence).connect(n.air).connect(n.comp).connect(fx.drive.in);
+  n.eq.reduce((a, b) => a.connect(b)).connect(n.comp).connect(fx.drive.in);
   fx.drive.out.connect(fx.radio.in); fx.radio.out.connect(fx.robot.in);
   fx.robot.out.connect(fx.chorus.in); fx.chorus.out.connect(fx.echo.in);
   fx.echo.out.connect(n.out).connect(n.limiter).connect(ctx.destination);
@@ -344,6 +520,7 @@ function buildChain(ctx, live) {
   const send = (u, on, w) => { p(u.wet.gain, on ? w : 0); p(u.dry.gain, 1); };
   n.set = (m) => {
     p(n.lowcut.frequency, m.lowcut); p(n.bass.gain, m.bass); p(n.presence.gain, m.presence); p(n.air.gain, m.air);
+    n.geq.forEach((f, i) => p(f.gain, m[`geq${i}`]));
     p(n.comp.threshold, -0.4 * m.comp); p(n.comp.ratio, 1 + 0.11 * m.comp);
     p(n.wet.gain, m.room / 200); p(n.out.gain, 10 ** (m.volume / 20));
     const k = 1 + m.drive / 4; // tanh curve, normalised so full scale stays full scale
@@ -358,83 +535,175 @@ function buildChain(ctx, live) {
   return n;
 }
 
-let live; // { ctx, chain }, created on first play (browsers need a user gesture)
+const viz = buildChain(new OfflineAudioContext(1, 128, 48000), false); // never rendered: only read for the EQ curve
+
+let live; // { ctx, chain, scope }, created on first play (browsers need a user gesture)
 function attach(audio) {
   audio.preservesPitch = false;
   audio.playbackRate = rateOf(state.mix);
   audio.addEventListener('play', () => {
     if (!live) {
       const ctx = new AudioContext();
-      live = { ctx, chain: buildChain(ctx, true), scope: new AnalyserNode(ctx, { fftSize: 2048 }) };
+      live = { ctx, chain: buildChain(ctx, true), scope: new AnalyserNode(ctx, { fftSize: 4096, smoothingTimeConstant: 0.75 }) };
       live.chain.limiter.connect(live.scope);
-      requestAnimationFrame(drawScope);
+      requestAnimationFrame(drawScreen);
     }
     live.ctx.resume();
     if (!audio.wired) { live.ctx.createMediaElementSource(audio).connect(live.chain.lowcut); audio.wired = true; }
   });
 }
 
-// Output scope: the live chain's signal after the limiter, plus its peak level.
-const scopeData = new Float32Array(2048);
-function drawScope() {
-  const cv = $('scope'), g = cv.getContext('2d'), dpr = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
-  if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  g.clearRect(0, 0, w, h);
-  g.strokeStyle = '#1f2f3d';
-  for (let y = 1; y < 4; y++) { g.beginPath(); g.moveTo(0, (h / 4) * y + 0.5); g.lineTo(w, (h / 4) * y + 0.5); g.stroke(); }
-  if (live) live.scope.getFloatTimeDomainData(scopeData); else scopeData.fill(0);
-  let peak = 0;
-  g.strokeStyle = '#4ea1ff'; g.lineWidth = 1.6; g.beginPath();
-  for (let x = 0; x < w; x++) {
-    const v = scopeData[Math.floor((x / w) * scopeData.length)];
-    peak = Math.max(peak, Math.abs(v));
-    x ? g.lineTo(x, h / 2 - v * h * 0.45) : g.moveTo(x, h / 2 - v * h * 0.45);
-  }
-  g.stroke();
-  $('peakOut').textContent = peak > 1e-4 ? (20 * Math.log10(peak)).toFixed(1).replace('-', '−') : '−∞';
-  if (live) requestAnimationFrame(drawScope);
-}
-const unpress = () => document.querySelectorAll('#presets button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+// ---------- the console screen: spectrum, EQ curve, meter ----------
+const timeData = new Float32Array(4096), freqData = new Float32Array(2048);
+let curve = { w: 0 }, hold = 0, holdAt = 0, screenQueued = false;
+const fx2 = (f, w) => (Math.log10(f / 20) / 3) * w; // 20 Hz .. 20 kHz across the width
 
-const ALL_KNOBS =[...KNOBS, ...FX_UNITS.flatMap((u) => u[3])];
+function eqCurve(w) { // combined response of every EQ filter, in dB, one value per pixel
+  if (curve.w !== w) {
+    curve = { w, f: Float32Array.from({ length: w }, (_, x) => 20 * 10 ** ((3 * x) / w)) };
+    curve.mag = new Float32Array(w); curve.ph = new Float32Array(w); curve.db = new Float32Array(w);
+  }
+  curve.db.fill(0);
+  for (const node of viz.eq) {
+    node.getFrequencyResponse(curve.f, curve.mag, curve.ph);
+    for (let x = 0; x < w; x++) curve.db[x] += 20 * Math.log10(curve.mag[x]);
+  }
+  return curve.db;
+}
+
+function drawScreen() {
+  screenQueued = false;
+  const cv = $('screen'), c = cv.getContext('2d'), dpr = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  if (!w) return;
+  if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.clearRect(0, 0, w, h);
+  c.font = '10px Archivo, sans-serif'; c.lineWidth = 1;
+  for (const f of [50, 100, 200, 500, 1000, 2000, 5000, 10000]) {
+    const x = Math.round(fx2(f, w)) + 0.5;
+    c.strokeStyle = '#1d3347'; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke();
+    c.fillStyle = '#4d6a85'; c.fillText(f >= 1000 ? `${f / 1000}k` : String(f), x + 3, h - 4);
+  }
+  const dbY = (db) => h / 2 - (db / 18) * (h / 2);
+  for (const db of [12, 0, -12]) {
+    const y = Math.round(dbY(db)) + 0.5;
+    c.strokeStyle = db ? '#1d3347' : '#2d4a63'; c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke();
+    c.fillStyle = '#4d6a85'; c.fillText(db > 0 ? `+${db}` : String(db), 3, y - 3);
+  }
+  let peak = 0;
+  if (live) {
+    live.scope.getFloatFrequencyData(freqData);
+    const binHz = live.ctx.sampleRate / live.scope.fftSize;
+    c.fillStyle = '#4ea1ff55';
+    for (let x = 0; x < w; x += 3) {
+      const f = 20 * 10 ** ((3 * x) / w), v = freqData[Math.min(freqData.length - 1, Math.round(f / binHz))];
+      const bh = Math.max(0, Math.min(1, (v + 100) / 80)) * h;
+      c.fillRect(x, h - bh, 2, bh);
+    }
+    live.scope.getFloatTimeDomainData(timeData);
+    for (const v of timeData) peak = Math.max(peak, Math.abs(v));
+  }
+  const db = eqCurve(w);
+  c.beginPath(); c.moveTo(0, dbY(0));
+  for (let x = 0; x < w; x++) c.lineTo(x, dbY(Math.max(-18, Math.min(18, db[x]))));
+  c.lineTo(w, dbY(0)); c.fillStyle = '#f59f0022'; c.fill();
+  c.beginPath();
+  for (let x = 0; x < w; x++) c.lineTo(x, dbY(Math.max(-18, Math.min(18, db[x]))));
+  c.strokeStyle = '#ffb22e'; c.lineWidth = 2; c.stroke();
+
+  const pdb = peak > 1e-4 ? 20 * Math.log10(peak) : -Infinity, lvl = Math.max(0, Math.min(1, (pdb + 48) / 48)), now = performance.now();
+  if (lvl >= hold || now - holdAt > 1200) { hold = lvl; holdAt = now; }
+  $('meter').style.setProperty('--lvl', lvl);
+  $('meter').style.setProperty('--hold', hold);
+  $('peakOut').textContent = isFinite(pdb) ? pdb.toFixed(1).replace('-', '−') : '−∞';
+  if (live) requestAnimationFrame(drawScreen);
+}
+const redraw = () => { if (!live && !screenQueued) { screenQueued = true; requestAnimationFrame(drawScreen); } };
+
+// ---------- controls ----------
+const fmt = (v, unit, key) =>
+  unit === '×' ? v.toFixed(2) + '×' : key === 'lowcut' && v <= 20 ? 'Off' : (v > 0 && ['dB', 'st'].includes(unit) ? '+' : '') + v + (unit === '%' ? '%' : ' ' + unit);
+
+function paint(key, value) {
+  const r = $(`k-${key}`);
+  if (!r) return;
+  if (typeof value === 'boolean') { r.checked = value; r.closest('.fx').classList.toggle('on', value); return; }
+  const [, , min, max, , unit] = SPEC[key];
+  r.value = value;
+  $(`o-${key}`).value = key.startsWith('geq') ? (value > 0 ? '+' : '') + value : fmt(value, unit, key); // EQ strip is narrow: dB is in the heading
+  r.closest('.rot, .vfader').style.setProperty('--a', `${-135 + (270 * (value - min)) / (max - min)}deg`);
+}
 
 function setMix(key, value) {
   state.mix[key] = value;
   save();
   live?.chain.set(state.mix);
+  viz.set(state.mix);
   document.querySelectorAll('.block audio').forEach((a) => (a.playbackRate = rateOf(state.mix)));
-  const r = document.getElementById(`k-${key}`);
-  if (typeof value === 'boolean') {
-    r.checked = value;
-    r.closest('.fx').classList.toggle('on', value);
-    return;
-  }
-  const [, , , , , unit] = ALL_KNOBS.find((k) => k[0] === key);
-  document.getElementById(`o-${key}`).value = (value > 0 && ['dB', 'st'].includes(unit) ? '+' : '') + value + ' ' + unit;
-  r.value = value;
+  paint(key, value);
+  redraw();
 }
+const unpress = () => document.querySelectorAll('#presets button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+const userSet = (k, v) => { setMix(k, v); unpress(); };
 
-function knob([key, label, min, max, step]) {
+// kind: 'rot' (rotary knob), 'small' / 'big' rotary, or 'fader' (vertical)
+function control([key, label, min, max, step], kind = 'rot', set = userSet) {
   const el = document.createElement('div');
-  el.className = 'knob';
-  el.innerHTML = `<label for="k-${key}">${label}</label><output id="o-${key}" for="k-${key}"></output>
-    <input id="k-${key}" type="range" min="${min}" max="${max}" step="${step}">`;
+  const fader = kind === 'fader';
+  el.className = fader ? 'vfader' : `rot ${kind}`;
+  if (HINTS[key]) el.title = HINTS[key];
+  el.innerHTML = fader
+    ? `<output id="o-${key}" for="k-${key}"></output><div class="slot"><input id="k-${key}" type="range" min="${min}" max="${max}" step="${step}"></div><label for="k-${key}">${label}</label>`
+    : `<div class="dial" aria-hidden="true"></div><output id="o-${key}" for="k-${key}"></output><label for="k-${key}">${label}</label>
+       <input class="sr" id="k-${key}" type="range" min="${min}" max="${max}" step="${step}">`;
   const input = el.querySelector('input');
-  input.oninput = () => { setMix(key, Number(input.value)); unpress(); };
-  input.ondblclick = () => { setMix(key, MIX0[key]); unpress(); };
+  input.oninput = () => set(key, Number(input.value));
+  const reset = () => set(key, DEFAULTS[key]);
+  input.ondblclick = reset;
+  if (!fader) {
+    const dial = el.querySelector('.dial');
+    dial.ondblclick = reset;
+    dial.onpointerdown = (e) => {
+      dial.setPointerCapture(e.pointerId);
+      const y0 = e.clientY, v0 = Number(input.value);
+      dial.onpointermove = (ev) => {
+        const raw = v0 + ((y0 - ev.clientY) * (max - min)) / 180;
+        const v = Math.min(max, Math.max(min, Number((Math.round(raw / step) * step).toFixed(2))));
+        if (v !== Number(input.value)) { input.value = v; input.oninput(); }
+      };
+      dial.onpointerup = dial.onpointercancel = () => (dial.onpointermove = null);
+    };
+    dial.onwheel = (e) => { e.preventDefault(); e.deltaY < 0 ? input.stepUp() : input.stepDown(); input.oninput(); };
+  }
   return el;
 }
 
+let speedTimer;
+function setSpeed(_, v) {
+  state.speed = Math.round(v * 100) / 100;
+  save();
+  paint('speed', state.speed);
+  $('speedOut').textContent = state.speed.toFixed(2) + '×';
+  updateStats();
+  clearTimeout(speedTimer);
+  speedTimer = setTimeout(() => { // re-voice what's already generated; no new engine calls needed
+    state.blocks.forEach((b) => { const r = run(b); if (r.raw) { voice(r); refreshFoot(b); } });
+    updateStats();
+  }, 250);
+}
+
 function renderMix() {
-  $('mix').replaceChildren(...KNOBS.map(knob));
+  $('mix').replaceChildren(...KNOBS.filter(([k]) => k !== 'volume').map((k) => control(k)));
+  $('geq').replaceChildren(...GEQ.map((k) => control(k, 'fader')));
+  $('masterFader').replaceChildren(control(KNOBS[0], 'fader'));
+  $('speedKnob').replaceChildren(control(SPEED, 'big', setSpeed));
   $('fx').replaceChildren(...FX_UNITS.map(([id, name, desc, knobs]) => {
     const el = document.createElement('div');
     el.className = 'fx';
-    el.innerHTML = `<label class="fx-head"><input type="checkbox" id="k-${id}On"><span class="led" aria-hidden="true"></span>
-      <strong>${name}</strong><span class="tip">${desc}</span></label>`;
-    el.querySelector('input').onchange = (e) => { setMix(`${id}On`, e.target.checked); unpress(); };
-    el.append(...knobs.map(knob));
+    el.innerHTML = `<label class="fx-head"><input type="checkbox" class="sr" id="k-${id}On"><span class="sw" aria-hidden="true"><span class="led"></span></span>
+      <span><strong>${name}</strong><span class="tip">${desc}</span></span></label><div class="knobrow"></div>`;
+    el.querySelector('input').onchange = (e) => userSet(`${id}On`, e.target.checked);
+    el.querySelector('.knobrow').append(...knobs.map((k) => control(k, 'small')));
     return el;
   }));
   $('presets').replaceChildren(...Object.entries(PRESETS).map(([name, preset]) => {
@@ -444,21 +713,33 @@ function renderMix() {
       const m = { ...MIX0, ...preset };
       Object.keys(MIX0).forEach((k) => setMix(k, m[k]));
       unpress(); b.setAttribute('aria-pressed', 'true');
-      say(`${name} preset applied`);
+      say(`${name} scene recalled`);
     };
     return b;
   }));
   Object.keys(MIX0).forEach((k) => setMix(k, state.mix[k]));
+  setSpeed('speed', state.speed);
 }
-$('mixReset').onclick = () => { KNOBS.forEach(([k]) => setMix(k, MIX0[k])); unpress(); };
+$('mixReset').onclick = () => { KNOBS.slice(1).forEach(([k]) => setMix(k, MIX0[k])); unpress(); };
+$('geqFlat').onclick = () => { GEQ.forEach(([k]) => setMix(k, 0)); unpress(); };
 
 // ---------- voices ----------
 async function loadVoices() {
-  const names = await (await fetch('/api/voices')).json();
+  voiceNames = await (await fetch('/api/voices')).json();
+  const styles = Object.keys(STYLES).slice(1);
+  const takesOf = (v) => styles.filter((s) => voiceNames.includes(takeName(v, s)));
+  const isTake = (n) => voiceNames.some((v) => takesOf(v).some((s) => takeName(v, s) === n));
+  const names = voiceNames.filter((n) => !isTake(n));
   if (state.voice && !names.includes(state.voice)) state.voice = '';
   if (!state.voice && names.length) state.voice = names[0];
   const box = $('voices');
   box.replaceChildren();
+  const delVoice = (name, label) => async (e) => {
+    e.preventDefault();
+    if (!confirm(`Delete ${label}? Your recording is not affected.`)) return;
+    await fetch(`/api/voices/${encodeURIComponent(name)}`, { method: 'DELETE' });
+    loadVoices();
+  };
   for (const name of ['', ...names]) {
     const row = document.createElement('label');
     row.className = 'voice';
@@ -471,15 +752,24 @@ async function loadVoices() {
     if (name) {
       const del = Object.assign(document.createElement('button'), { type: 'button', className: 'ghost', textContent: '✕' });
       del.setAttribute('aria-label', `Delete voice ${name}`);
-      del.onclick = async (e) => {
-        e.preventDefault();
-        if (!confirm(`Delete voice "${name}"? Your recording is not affected.`)) return;
-        await fetch(`/api/voices/${encodeURIComponent(name)}`, { method: 'DELETE' });
-        loadVoices();
-      };
+      del.onclick = delVoice(name, `voice "${name}"`);
       row.append(del);
     }
     box.append(row);
+    const takes = name ? takesOf(name) : [];
+    if (takes.length) {
+      const chips = Object.assign(document.createElement('div'), { className: 'takes' });
+      chips.append(Object.assign(document.createElement('span'), { className: 'tip', textContent: 'Delivery takes:' }));
+      for (const s of takes) {
+        const chip = Object.assign(document.createElement('span'), { className: 'take', textContent: s });
+        const x = Object.assign(document.createElement('button'), { type: 'button', className: 'ghost', textContent: '✕' });
+        x.setAttribute('aria-label', `Delete ${s} take of ${name}`);
+        x.onclick = delVoice(takeName(name, s), `the ${s} take of "${name}"`);
+        chip.append(x);
+        chips.append(chip);
+      }
+      box.append(chips);
+    }
   }
   save();
   refreshAll();
@@ -487,8 +777,9 @@ async function loadVoices() {
 
 $('cloneForm').onsubmit = async (e) => {
   e.preventDefault();
-  const fd = new FormData();
-  fd.append('name', $('vname').value.trim());
+  const fd = new FormData(), base = $('vname').value.trim(), take = $('vtake').value;
+  if (take && !base) return ($('cloneMsg').textContent = 'Type the name of the voice this take belongs to.');
+  fd.append('name', take ? takeName(base, take) : base);
   fd.append('file', $('vfile').files[0]);
   fd.append('clean', String($('vclean').checked));
   $('cloneBtn').disabled = true;
@@ -496,8 +787,14 @@ $('cloneForm').onsubmit = async (e) => {
   try {
     const res = await fetch('/api/voices', { method: 'POST', body: fd });
     if (!res.ok) throw new Error(await res.text());
-    state.voice = await res.json();
-    $('cloneMsg').textContent = `Voice "${state.voice}" ready and selected.`;
+    const saved = await res.json();
+    if (take) {
+      state.voice = base;
+      $('cloneMsg').textContent = `${take} take of "${base}" ready. ${take} paragraphs now use it: regenerate them to hear it.`;
+    } else {
+      state.voice = saved;
+      $('cloneMsg').textContent = `Voice "${saved}" ready and selected.`;
+    }
     e.target.reset();
     await loadVoices();
   } catch (err) {
@@ -510,10 +807,11 @@ $('cloneForm').onsubmit = async (e) => {
 // ---------- blocks ----------
 function statusOf(b) {
   const r = run(b);
-  if (r.status === 'ready' && (r.text !== b.text || r.voice !== state.voice)) return 'stale';
+  if (r.status === 'ready' && (r.text !== b.text || r.voice !== state.voice || r.style !== styleOf(b) || r.used !== voiceFor(state.voice, styleOf(b)))) return 'stale';
   return r.status;
 }
 
+let lastTa; // the paragraph the script tools insert into
 function renderBlocks() {
   const box = $('blocks');
   box.replaceChildren();
@@ -522,17 +820,21 @@ function renderBlocks() {
     el.className = 'block';
     el.dataset.id = b.id;
     el.innerHTML = `
-      <div class="block-head"><span class="spacer"></span>
-        <button type="button" class="ghost up" aria-label="Move up">↑</button>
-        <button type="button" class="ghost down" aria-label="Move down">↓</button>
-        <button type="button" class="ghost del" aria-label="Delete paragraph">✕</button></div>
+      <div class="block-head">
+        <button type="button" class="ghost up" aria-label="Move paragraph ${i + 1} up">↑</button>
+        <button type="button" class="ghost down" aria-label="Move paragraph ${i + 1} down">↓</button>
+        <button type="button" class="ghost del" aria-label="Delete paragraph ${i + 1}">✕</button></div>
       <label class="sr" for="t-${b.id}">Paragraph ${i + 1} text</label>
       <textarea id="t-${b.id}" placeholder="Type or paste this part of the script… (Ctrl+Enter to generate)"></textarea>
-      <div class="block-foot"></div>`;
+      <div class="block-foot"><label class="sr" for="s-${b.id}">Paragraph ${i + 1} delivery</label><select class="pill" id="s-${b.id}"></select><div class="dyn"></div></div>`;
     const ta = el.querySelector('textarea');
     ta.value = b.text;
     ta.oninput = () => { b.text = ta.value; save(); grow(ta); refreshFoot(b); updateStats(); };
     ta.onkeydown = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); generate(b); } };
+    ta.onfocus = () => (lastTa = ta);
+    const sel = el.querySelector('select');
+    Object.keys(STYLES).forEach((n) => sel.add(new Option(n, n, false, n === styleOf(b))));
+    sel.onchange = () => { b.style = sel.value; save(); refreshFoot(b); };
     el.querySelector('.del').onclick = () => {
       if (b.text.trim() && !confirm('Delete this paragraph?')) return;
       state.blocks.splice(state.blocks.indexOf(b), 1);
@@ -558,7 +860,7 @@ function move(b, d) {
 const grow = (ta) => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
 
 function refreshFoot(b) {
-  const foot = document.querySelector(`.block[data-id="${b.id}"] .block-foot`);
+  const foot = document.querySelector(`.block[data-id="${b.id}"] .dyn`);
   if (!foot) return;
   const r = run(b), st = statusOf(b);
   const labels = { idle: 'Not generated', busy: '<span class="spin"></span> Generating', ready: 'Ready', stale: 'Edited – regenerate', error: 'Error' };
@@ -581,18 +883,37 @@ function refreshFoot(b) {
 
 const refreshAll = () => { state.blocks.forEach(refreshFoot); updateStats(); };
 
+async function synth(text, voice, temperature) { // one engine call -> mono float samples
+  const res = await fetch('/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, voice, temperature }) });
+  if (!res.ok) throw new Error(await res.text() || res.statusText);
+  const wav = await res.arrayBuffer(), dv = new DataView(wav);
+  const pcm = new Int16Array(wav.slice(44, 44 + ((wav.byteLength - 44) & ~1)));
+  return { rate: dv.getUint32(24, true), samples: Float32Array.from(pcm, (v) => v / 32768) };
+}
+
+function voice(r) { // apply delivery + master speed to the raw take, and make it playable
+  const s = STYLES[r.style];
+  r.samples = shape(r.raw, r.rate, state.speed * s.speed, s.pitch);
+  r.dur = r.samples.length / r.rate;
+  if (r.url) URL.revokeObjectURL(r.url);
+  r.url = URL.createObjectURL(new Blob([wavFile(r.samples, r.rate)], { type: 'audio/wav' }));
+}
+
 async function generate(b) {
   const r = run(b);
   if (!b.text.trim() || r.status === 'busy') return;
-  const text = b.text, voice = state.voice;
+  const text = b.text, voiceName = state.voice, style = styleOf(b), used = voiceFor(voiceName, style);
   r.status = 'busy'; refreshFoot(b);
   try {
-    const res = await fetch('/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, voice }) });
-    if (!res.ok) throw new Error(await res.text() || res.statusText);
-    const wav = new Uint8Array(await res.arrayBuffer());
-    const rate = new DataView(wav.buffer).getUint32(24, true);
-    if (r.url) URL.revokeObjectURL(r.url);
-    Object.assign(r, { status: 'ready', wav, rate, text, voice, dur: (wav.length - 44) / (rate * 2), url: URL.createObjectURL(new Blob([wav], { type: 'audio/wav' })) });
+    const parts = parseScript(styleText(text, STYLES[style]));
+    if (!parts.some((p) => p.text)) throw new Error('Nothing to read: add some words besides the pause marks.');
+    let rate = 0;
+    for (const p of parts) if (p.text) ({ samples: p.samples, rate } = await synth(p.text, used, STYLES[style].temp));
+    const pieces = parts.map((p) => p.samples || new Float32Array(Math.round(p.pause * rate)));
+    const raw = new Float32Array(pieces.reduce((n, s) => n + s.length, 0));
+    pieces.reduce((k, s) => (raw.set(s, k), k + s.length), 0);
+    Object.assign(r, { status: 'ready', raw, rate, text, voice: voiceName, style, used });
+    voice(r);
     say(`Paragraph ${state.blocks.indexOf(b) + 1} ready`);
   } catch (err) {
     Object.assign(r, { status: 'error', msg: err.message });
@@ -610,13 +931,33 @@ async function generateAll() {
 }
 
 function updateStats() {
-  const words = state.blocks.reduce((n, b) => n + (b.text.trim().match(/\S+/g) || []).length, 0);
+  const words = state.blocks.reduce((n, b) => n + (b.text.replace(/\[[^\]]*\]/g, ' ').trim().match(/\S+/g) || []).length, 0);
   const done = state.blocks.filter((b) => statusOf(b) === 'ready');
   const secs = done.reduce((s, b) => s + run(b).dur, 0);
-  $('stats').textContent = `${words} words · ~${Math.round(words / 2.5)} s estimated` + (done.length ? ` · ${secs.toFixed(1)} s generated` : '');
+  $('stats').textContent = `${words} words · ~${Math.round(words / 2.5 / state.speed)} s estimated` + (done.length ? ` · ${secs.toFixed(1)} s generated` : '');
 }
 
-// ---------- export: join paragraphs (16-bit mono PCM after a 44-byte header), mix offline, master, write WAV ----------
+// ---------- script tools ----------
+function insertMark(mark) {
+  const ta = lastTa && document.contains(lastTa) ? lastTa : document.querySelector('.block textarea');
+  const { selectionStart: s, selectionEnd: e, value } = ta;
+  const before = s && !/\s$/.test(value.slice(0, s)) ? ' ' : '', after = /^\s/.test(value.slice(e)) ? '' : ' ';
+  ta.focus();
+  ta.setRangeText(before + mark + after, s, e, 'end');
+  ta.oninput();
+}
+$('insPause').onclick = () => insertMark('[pause]');
+$('insBeat').onclick = () => insertMark('[beat]');
+Object.keys(STYLES).forEach((n) => $('styleAll').add(new Option(n, n)));
+Object.keys(STYLES).slice(1).forEach((n) => $('vtake').add(new Option(`The ${n} take of the voice named above`, n)));
+$('styleAll').onchange = (e) => {
+  if (!e.target.value) return;
+  state.blocks.forEach((b) => (b.style = e.target.value));
+  save(); renderBlocks(); say(`All paragraphs set to ${e.target.value}`);
+  e.target.value = '';
+};
+
+// ---------- export: join paragraphs, mix offline, master, write WAV ----------
 function wavFile(samples, rate) { // 24-bit PCM mono
   const len = samples.length * 3, out = new Uint8Array(44 + len), v = new DataView(out.buffer);
   const tag = (o, s) => [...s].forEach((c, i) => (out[o + i] = c.charCodeAt(0)));
@@ -678,15 +1019,15 @@ const peakDb = (s) => 20 * Math.log10(s.reduce((p, x) => Math.max(p, Math.abs(x)
 
 async function renderMixed(parts) {
   const rate = parts[0].rate, gap = Math.round(rate * 0.15), m = state.mix, OUT_RATE = 48000;
-  const frames = parts.reduce((n, r) => n + (r.wav.length - 44) / 2, 0) + gap * (parts.length - 1);
+  const frames = parts.reduce((n, r) => n + r.samples.length, 0) + gap * (parts.length - 1);
   const tail = Math.max(0.1, m.room ? 1.8 : 0, m.echoOn ? 3 : 0); // let reverb / echo ring out
   const off = new OfflineAudioContext(1, Math.ceil((frames / rate / rateOf(m) + tail) * OUT_RATE), OUT_RATE);
   const buf = off.createBuffer(1, frames, rate), ch = buf.getChannelData(0);
   let k = 0;
   parts.forEach((r, i) => {
     if (i) k += gap; // buffer is zero-filled, so skipping writes the silence
-    const dv = new DataView(r.wav.buffer, r.wav.byteOffset + 44, r.wav.length - 44);
-    for (let j = 0; j < dv.byteLength; j += 2) ch[k++] = dv.getInt16(j, true) / 32768;
+    ch.set(r.samples, k);
+    k += r.samples.length;
   });
   const src = new AudioBufferSourceNode(off, { buffer: buf, playbackRate: rateOf(m) });
   src.connect(buildChain(off, false).lowcut);
@@ -703,7 +1044,7 @@ async function exportWav() {
   if (state.masterOn) samples = await master(samples, rate);
   const measured = await lufs(samples, rate);
   $('lufsOut').textContent = measured.toFixed(1).replace('-', '−');
-  $('lufsOut').nextSibling.textContent = 'LUFS last export';
+  $('lufsLabel').textContent = 'LUFS last export';
   $('masterMsg').textContent = `Last export: ${measured.toFixed(1)} LUFS, peak ${peakDb(samples).toFixed(1)} dBFS, 48 kHz 24-bit`;
   const out = wavFile(samples, rate);
   const a = Object.assign(document.createElement('a'), {
@@ -754,12 +1095,25 @@ $('masterOn').checked = state.masterOn;
 $('masterOn').onchange = (e) => { state.masterOn = e.target.checked; save(); };
 $('title').value = state.title;
 $('title').oninput = (e) => { state.title = e.target.value; save(); };
+const regrow = () => document.querySelectorAll('.block textarea').forEach(grow); // wrapping changes with width and font
+addEventListener('resize', () => { redraw(); regrow(); });
+document.fonts.ready.then(regrow);
 
 renderMix();
 renderBlocks();
-drawScope();
-addEventListener('resize', () => live || drawScope());
 loadVoices();
+
+// self-checks for the pure helpers; failures show in the browser console
+{
+  const sine = Float32Array.from({ length: 24000 }, (_, i) => Math.sin((2 * Math.PI * 200 * i) / 24000));
+  const zc = (a) => a.reduce((n, v, i) => n + (i > 0 && a[i - 1] < 0 !== v < 0), 0) / a.length; // pitch proxy
+  console.assert(JSON.stringify(parseScript('Hi [pause 1.5] there [beat]')) === '[{"text":"Hi"},{"pause":1.5},{"text":"there"},{"pause":0.25}]', 'parseScript');
+  console.assert(styleText('A. B? C.', STYLES.Funny) === 'A. [pause 0.3] B? [pause 0.75] C.', 'styleText punchline');
+  console.assert(styleText('A. [beat] B.', STYLES.Funny) === 'A. [beat] B.', 'styleText keeps typed marks');
+  console.assert(stretch(sine, 24000, 1.5).length === 16000, 'stretch length');
+  console.assert(Math.abs(zc(stretch(sine, 24000, 1.5)) / zc(sine) - 1) < 0.05, 'stretch keeps pitch');
+  console.assert(Math.abs(zc(shape(sine, 24000, 1, 12)) / zc(sine) - 2) < 0.1, 'shape moves pitch');
+}
 </script>
 </body>
 </html>

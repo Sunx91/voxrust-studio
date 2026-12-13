@@ -2,11 +2,11 @@
 
 <img src="assets/logo.svg" width="64" height="64" alt="">
 
-# Voice Studio
+# VoxRust Studio
 
 **Your voice, on every short you write.**
 
-Record 30 seconds on your phone. Voice Studio clones it, reads your script paragraph by paragraph, and exports a WAV mastered to −14 LUFS. Everything runs on your PC, with no GPU and no cloud account.
+Record 30 seconds on your phone. VoxRust Studio clones it, reads your script paragraph by paragraph, and exports a WAV mastered to −14 LUFS. Everything runs on your PC, with no GPU and no cloud account.
 
 ![Rust](https://img.shields.io/badge/Rust-2024-13202b?logo=rust&logoColor=f59f00)
 ![axum](https://img.shields.io/badge/axum-0.8-13202b)
@@ -17,7 +17,7 @@ Record 30 seconds on your phone. Voice Studio clones it, reads your script parag
 
 <br>
 
-<img src="assets/studio.png" alt="Voice Studio: a three-paragraph script with generated audio, the voice list and clone form on the left, and an FX rack with a live output scope on the right" width="100%">
+<img src="assets/studio.png" alt="VoxRust Studio: a three-paragraph script with generated audio, the voice list and clone form on the left, and an FX rack with a live output scope on the right" width="100%">
 
 </div>
 

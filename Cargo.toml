@@ -1,5 +1,5 @@
 [package]
-name = "voice-studio"
+name = "voxrust-studio"
 version = "0.1.0"
 edition = "2024"
 

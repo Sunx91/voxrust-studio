@@ -1,4 +1,4 @@
-//! Voice Studio: a web UI over Kyutai's pocket-tts engine (bin/pocket-tts.exe), which it runs
+//! VoxRust Studio: a web UI over Kyutai's pocket-tts engine (bin/pocket-tts.exe), which it runs
 //! on 127.0.0.1:8001. Voices live in voices/<name>.safetensors.
 use axum::{
     Json, Router,
@@ -236,7 +236,7 @@ async fn main() {
 
     // Bound on all interfaces so a phone on the same Wi-Fi can use it; there is no login.
     let listener = tokio::net::TcpListener::bind(("0.0.0.0", PORT)).await.expect("port 8000 in use");
-    println!("Voice Studio: http://localhost:{PORT}  (phone on same Wi-Fi: http://<this PC's IP>:{PORT})");
+    println!("VoxRust Studio: http://localhost:{PORT}  (phone on same Wi-Fi: http://<this PC's IP>:{PORT})");
     tokio::spawn(async move {
         for _ in 0..240 {
             if app.http.get(format!("{ENGINE}/health")).send().await.is_ok() {

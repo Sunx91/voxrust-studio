@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+  /* Studio console look: acoustic-foam room, paper script sheets, a hardware rack for the sound. */
+  :root {
+    --foam: #e4e8ec; --paper: #fbfcfc; --ink: #13202b; --ink-2: #4f5d6b; --line: #c9d0d6;
+    --plate: #cdd3d9; --plate-hi: #eef1f3; --plate-lo: #aab2ba; --rack: #2b333c; --screen: #0f1a24;
+    --amber: #f59f00; --green: #2f9e44; --blue: #1d6fd8; --red: #d6336c; --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 400 15px/1.5 "Archivo", system-ui, "Segoe UI", sans-serif; background: var(--foam); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 1px solid var(--line); background: var(--paper); border-radius: 9px; padding: 8px 15px; font-weight: 600; }
+  button:hover:not(:disabled) { border-color: var(--ink); }
+  button:disabled { opacity: .45; cursor: default; }
+  button.primary { background: var(--ink); border-color: var(--ink); color: var(--foam); }
+  button.primary:hover:not(:disabled) { background: #22364a; }
+  button.ghost { background: none; border-color: transparent; color: var(--ink-2); padding: 6px 9px; }
+  button.ghost:hover:not(:disabled) { color: var(--ink); border-color: var(--line); background: #fff8; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  input[type=text], textarea { background: var(--paper); border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px; width: 100%; }
+  input[type=text]:focus, textarea:focus { border-color: var(--ink); outline: none; }
+  h2 { font-size: 15px; font-weight: 700; font-stretch: 125%; margin: 0 0 12px; }
+
+  /* faders: a cap on a slot, like a mixing desk */
+  input[type=range] { -webkit-appearance: none; appearance: none; background: none; height: 26px; margin: 0; }
+  input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: #9aa4ae; box-shadow: inset 0 1px 1px #0005; }
+  input[type=range]::-moz-range-track { height: 4px; border-radius: 2px; background: #9aa4ae; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 24px; margin-top: -10px; border-radius: 3px; border: 1px solid #5f6a74; background: linear-gradient(180deg, #fdfdfd, #c8ced4 45%, #20262d 46%, #20262d 54%, #c8ced4 55%, #eef1f3); box-shadow: 0 2px 3px #0004; }
+  input[type=range]::-moz-range-thumb { width: 14px; height: 24px; border-radius: 3px; border: 1px solid #5f6a74; background: linear-gradient(180deg, #fdfdfd, #c8ced4 45%, #20262d 46%, #20262d 54%, #c8ced4 55%, #eef1f3); }
+
+  header { display: flex; align-items: center; gap: 14px; padding: 14px 24px; border-bottom: 1px solid var(--line); background: #e4e8ecdd; backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 3; flex-wrap: wrap; }
+  .logo { font-weight: 800; font-stretch: 125%; font-size: 17px; display: flex; align-items: center; gap: 10px; }
+  .logo svg { width: 30px; height: 30px; }
+  #title { max-width: 480px; background: transparent; border-color: transparent; font-weight: 700; font-stretch: 112%; font-size: 17px; }
+  #title:hover { border-color: var(--line); }
+  .spacer { flex: 1; }
+  .stats { color: var(--ink-2); font-size: 13px; font-variant-numeric: tabular-nums; }
+  header .stats { flex: 1 1 0; min-width: 0; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .layout { display: grid; grid-template-columns: 290px minmax(0, 1fr) 360px; gap: 0; min-height: calc(100vh - 63px); }
+  @media (min-width: 1201px) { /* side panels stay put while the script scrolls */
+    .layout > aside { position: sticky; top: 63px; align-self: start; max-height: calc(100vh - 63px); overflow-y: auto; scrollbar-width: thin; }
+    .layout { min-height: 0; }
+    .layout > aside:first-child { min-height: calc(100vh - 63px); }
+    .fxpanel { min-height: calc(100vh - 63px); }
+  }
+  @media (max-width: 1200px) {
+    .layout { grid-template-columns: 290px minmax(0, 1fr); }
+    .fxpanel { grid-column: 1 / -1; }
+  }
+  aside { padding: 22px; display: flex; flex-direction: column; gap: 28px; border-right: 1px solid var(--line); }
+  .voices { display: flex; flex-direction: column; gap: 6px; }
+  .voice { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 11px; background: var(--paper); cursor: pointer; }
+  .voice:hover { border-color: #9aa4ae; }
+  .voice:has(input:checked) { border-color: var(--ink); box-shadow: inset 3px 0 0 var(--amber); }
+  .voice input { accent-color: var(--ink); }
+  .voice .name { flex: 1; font-weight: 600; }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 800; background: var(--ink); color: var(--amber); }
+  .clone { display: flex; flex-direction: column; gap: 9px; }
+  .clone > label { font-size: 13px; color: var(--ink-2); }
+  .check { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--ink-2); cursor: pointer; }
+  .check input { accent-color: var(--ink); margin-top: 3px; }
+  .drop { border: 1.5px dashed #9aa4ae; border-radius: 11px; padding: 14px; color: var(--ink-2); font-size: 13px; background: #fff6; }
+  .drop input { width: 100%; margin-top: 8px; font-size: 13px; }
+  .tip { font-size: 12.5px; color: var(--ink-2); }
+  .mix { display: flex; flex-direction: column; gap: 6px; }
+  .knob { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; font-size: 13px; }
+  .knob input { grid-column: 1 / -1; width: 100%; }
+  .knob output { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+  main { padding: 28px clamp(16px, 4vw, 52px) 60px; width: 100%; max-width: 900px; justify-self: center; }
+  .intro { margin-bottom: 22px; }
+  .intro h1 { font-size: clamp(26px, 3vw, 36px); font-stretch: 125%; font-weight: 800; line-height: 1.05; margin: 0 0 8px; }
+  .intro p { margin: 0; color: var(--ink-2); max-width: 60ch; }
+  .toolbar { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+  #blocks { counter-reset: para; }
+  .block { counter-increment: para; position: relative; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 18px 14px 62px; margin-bottom: 12px; box-shadow: 0 1px 0 #fff inset, 0 8px 24px -18px #13202b55; }
+  .block::before { content: counter(para); position: absolute; left: 18px; top: 14px; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font-weight: 800; font-stretch: 125%; background: var(--foam); color: var(--ink-2); }
+  .block:focus-within { border-color: var(--ink); }
+  .block:focus-within::before { background: var(--ink); color: var(--amber); }
+  .block-head { position: absolute; top: 10px; right: 10px; display: flex; gap: 2px; }
+  .block textarea { border: none; background: transparent; padding: 2px 110px 2px 0; resize: none; min-height: 52px; font-size: 17px; line-height: 1.65; overflow: hidden; }
+  .block-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; padding-top: 10px; border-top: 1px dashed var(--line); }
+  .block audio { height: 34px; flex: 1; min-width: 200px; max-width: 420px; }
+  .badge { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; padding: 3px 10px 3px 8px; border-radius: 99px; background: var(--foam); color: var(--ink-2); white-space: nowrap; }
+  .badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #9aa4ae; }
+  .badge.busy::before { display: none; }
+  .badge.ready { color: #24713a; } .badge.ready::before { background: var(--green); box-shadow: 0 0 7px var(--green); }
+  .badge.busy { color: #a86a00; }
+  .badge.stale { color: #a86a00; } .badge.stale::before { background: var(--amber); box-shadow: 0 0 7px var(--amber); }
+  .badge.error { color: var(--red); } .badge.error::before { background: var(--red); box-shadow: 0 0 7px var(--red); }
+  .err { color: var(--red); font-size: 13px; width: 100%; }
+  .add { width: 100%; border: 1.5px dashed #9aa4ae; color: var(--ink-2); background: transparent; padding: 14px; border-radius: var(--radius); }
+  .spin { display: inline-block; width: 10px; height: 10px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; vertical-align: -1px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ---------- the rack ---------- */
+  .fxpanel { background: var(--rack); border-right: none; padding: 16px; gap: 10px; }
+  .fxpanel h2 { color: #aeb8c2; font-size: 12.5px; margin: 8px 4px 8px; }
+  .fxpanel section:first-child h2 { margin-top: 0; }
+  .unit, .fx, .presets { position: relative; background: linear-gradient(180deg, var(--plate-hi), var(--plate) 40%, var(--plate-lo)); border-radius: 6px; padding: 14px 34px; }
+  .unit::before, .unit::after, .fx::before, .fx::after, .presets::before, .presets::after { content: ""; position: absolute; top: 14px; width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #f5f7f8, #8c959e 70%); box-shadow: inset 0 0 0 1px #6b747d; }
+  .unit::before, .fx::before, .presets::before { left: 12px; }
+  .unit::after, .fx::after, .presets::after { right: 12px; }
+  .screen { background: var(--screen); border-radius: 6px; height: 110px; box-shadow: inset 0 2px 8px #000a; overflow: hidden; }
+  .screen canvas { width: 100%; height: 100%; display: block; }
+  .readouts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .readout { background: var(--screen); color: #ffd27a; border-radius: 6px; padding: 7px 10px; font-size: 12px; box-shadow: inset 0 2px 6px #000a; font-variant-numeric: tabular-nums; }
+  .readout b { display: block; font-size: 20px; font-stretch: 125%; color: #ffe2a8; font-weight: 700; }
+  .presets { display: flex; flex-wrap: wrap; gap: 7px; }
+  .presets button { font-size: 13px; padding: 8px 11px 7px 10px; display: inline-flex; align-items: center; gap: 7px; background: linear-gradient(180deg, #fbfcfc, #dfe4e8); border: 1px solid #8f99a3; border-bottom-width: 3px; border-radius: 7px; }
+  .presets button:active { transform: translateY(1px); border-bottom-width: 2px; }
+  .presets button::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #8b949c; box-shadow: inset 0 1px 1px #0004; }
+  .presets button[aria-pressed="true"]::before { background: var(--amber); box-shadow: 0 0 7px var(--amber); }
+  .rack { display: flex; flex-direction: column; gap: 6px; }
+  .fx { display: flex; flex-direction: column; gap: 6px; padding-top: 11px; padding-bottom: 11px; }
+  .fx::before, .fx::after { top: 15px; }
+  .fx-head { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 0 9px; cursor: pointer; }
+  .fx-head input { accent-color: var(--ink); margin: 0; }
+  .fx-head strong { grid-column: 3; grid-row: 1; font-stretch: 125%; }
+  .fx-head .tip { grid-column: 3; color: #46525e; }
+  .led { width: 9px; height: 9px; border-radius: 50%; background: #8b949c; grid-column: 2; grid-row: 1; box-shadow: inset 0 1px 1px #0004; }
+  .fx.on .led { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .fx:not(.on) .knob { display: none; }
+  .fx .knob output, .unit .tip { color: #3c4854; }
+  .unit .check { color: var(--ink); }
+
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  dialog { background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); width: min(660px, 92vw); padding: 24px; box-shadow: 0 30px 60px -20px #13202b88; }
+  dialog::backdrop { background: #13202b99; backdrop-filter: blur(3px); }
+  dialog strong { font-size: 20px; font-stretch: 125%; }
+  dialog textarea { min-height: 260px; margin: 12px 0; }
+  .row { display: flex; gap: 8px; justify-content: flex-end; }
+
+  @media (max-width: 760px) {
+    .layout { grid-template-columns: 1fr; }
+    aside { border-right: none; border-bottom: 1px solid var(--line); }
+    #title { max-width: 100%; order: 5; }
+    .block { padding-left: 18px; padding-top: 52px; }
+    .block textarea { padding-right: 0; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#13202b"/><path d="M6 14h2M10 9v10M14 6v16M18 10v8M22 13v2" stroke="#f59f00" stroke-width="2.2" stroke-linecap="round"/></svg>
+    Voice Studio
+  </div>
+  <label class="sr" for="title">Project title</label>
+  <input id="title" type="text">
+  <span class="stats" id="stats"></span>
+  <button id="genAll" class="primary">Generate all</button>
+  <button id="export">Export WAV</button>
+</header>
+
+<div class="layout">
+  <aside>
+    <section>
+      <h2>Voice</h2>
+      <div class="voices" id="voices" role="radiogroup" aria-label="Voice"></div>
+    </section>
+    <section>
+      <h2>Clone a voice</h2>
+      <form class="clone" id="cloneForm">
+        <label for="vname">Name</label>
+        <input id="vname" type="text" placeholder="me" maxlength="40" pattern="[A-Za-z0-9_\-]+" required>
+        <div class="drop">
+          <label for="vfile">Recording: 10 to 30 s, phone .m4a, .mp3 or .wav</label>
+          <input id="vfile" type="file" accept="audio/*,.m4a" required>
+        </div>
+        <label class="check"><input type="checkbox" id="vclean" checked> Clean up the recording first (denoise and rumble cut)</label>
+        <button class="primary" id="cloneBtn">Clone voice</button>
+        <div class="tip" id="cloneMsg" role="status" aria-live="polite">Record in a quiet room, in the energy you use for your shorts. Only the first 30 s are used.</div>
+      </form>
+    </section>
+    <section>
+      <h2>Sound</h2>
+      <div class="mix" id="mix"></div>
+      <div class="row" style="justify-content:space-between;align-items:center;margin-top:8px">
+        <span class="tip">Applies live and in the export. Double-click a fader to reset it.</span>
+        <button type="button" class="ghost" id="mixReset">Reset</button>
+      </div>
+    </section>
+  </aside>
+
+  <main>
+    <div class="intro">
+      <h1>Write it once. Hear it in your voice.</h1>
+      <p>Each paragraph generates on its own, so you can rewrite one line without redoing the rest. Ctrl+Enter generates the paragraph you're in.</p>
+    </div>
+    <div class="toolbar">
+      <button id="paste">Paste full script</button>
+      <button id="clear" class="ghost">Clear project</button>
+    </div>
+    <div id="blocks"></div>
+    <button class="add" id="add">Add paragraph</button>
+  </main>
+
+  <aside class="fxpanel" aria-label="FX control panel">
+    <section>
+      <h2>Output</h2>
+      <div class="unit">
+        <div class="screen"><canvas id="scope" role="img" aria-label="Live output waveform"></canvas></div>
+        <div class="readouts">
+          <div class="readout"><b id="peakOut">−∞</b>dBFS peak</div>
+          <div class="readout"><b id="lufsOut">−14.0</b>LUFS target</div>
+        </div>
+      </div>
+    </section>
+    <section>
+      <h2>Presets</h2>
+      <div class="presets" id="presets"></div>
+    </section>
+    <section>
+      <h2>FX rack</h2>
+      <div class="rack" id="fx"></div>
+    </section>
+    <section>
+      <h2>Master</h2>
+      <div class="unit">
+        <label class="check"><input type="checkbox" id="masterOn"> Loudness to −14 LUFS with a −1 dB peak limit, the standard for shorts</label>
+        <div class="tip" id="masterMsg" role="status" aria-live="polite" style="margin-top:6px">Exports are 48 kHz 24-bit WAV.</div>
+      </div>
+    </section>
+  </aside>
+</div>
+
+<dialog id="pasteDlg">
+  <form method="dialog">
+    <strong>Paste your script</strong>
+    <div class="tip">Blank lines split it into paragraphs. Write numbers as words for the best reading.</div>
+    <label class="sr" for="pasteText">Script</label>
+    <textarea id="pasteText"></textarea>
+    <div class="row"><button value="cancel" class="ghost">Cancel</button><button value="ok" class="primary">Split into paragraphs</button></div>
+  </form>
+</dialog>
+
+<div class="sr" role="status" aria-live="polite" id="announce"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const KEY = 'voice-studio';
+const newBlock = (text = '') => ({ id: crypto.randomUUID ? crypto.randomUUID() : String(Math.random()), text });
+const state = JSON.parse(localStorage.getItem(KEY) || 'null') || { title: 'Untitled short', voice: '', blocks: [newBlock()] };
+const rt = new Map(); // block id -> { status, wav, url, dur, text, voice, msg } (audio is not persisted)
+const run = (b) => rt.get(b.id) || rt.set(b.id, { status: 'idle' }).get(b.id);
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const say = (msg) => { $('announce').textContent = msg; };
+
+// ---------- sound mix: one Web Audio chain, used live on the players and offline for export ----------
+const MIX0 = {
+  volume: 0, pitch: 0, lowcut: 20, bass: 0, presence: 0, air: 0, comp: 0, room: 0,
+  driveOn: false, drive: 40, radioOn: false, radio: 50, robotOn: false, robotHz: 60, robotMix: 60,
+  chorusOn: false, chorusDepth: 40, chorusMix: 50, echoOn: false, echoTime: 250, echoFb: 30, echoMix: 25,
+};
+state.mix = { ...MIX0, ...state.mix };
+const FX_UNITS = [ // id, name, description, knobs
+  ['drive', 'Drive', 'Warm saturation to grit', [['drive', 'Amount', 0, 100, 1, '%']]],
+  ['radio', 'Radio', 'Phone / walkie-talkie band', [['radio', 'Narrow', 0, 100, 1, '%']]],
+  ['robot', 'Robot', 'Ring modulator', [['robotHz', 'Tone', 20, 200, 1, 'Hz'], ['robotMix', 'Mix', 0, 100, 1, '%']]],
+  ['chorus', 'Doubler', 'Chorus, thickens the voice', [['chorusDepth', 'Depth', 0, 100, 1, '%'], ['chorusMix', 'Mix', 0, 100, 1, '%']]],
+  ['echo', 'Echo', 'Delay with feedback', [['echoTime', 'Time', 50, 800, 10, 'ms'], ['echoFb', 'Feedback', 0, 80, 1, '%'], ['echoMix', 'Mix', 0, 100, 1, '%']]],
+];
+const PRESETS = { // applied on top of MIX0, so anything not listed is reset
+  Clean: {},
+  // classic vocal booth chain: low cut, gentle body + presence + air, steady compression, dry room
+  'Studio recorded': { lowcut: 90, bass: 2, presence: 3, air: 3, comp: 45 },
+  Podcast: { bass: 3, presence: 3, air: 2, comp: 50 },
+  'Radio DJ': { volume: 1, bass: 5, presence: 4, comp: 70, driveOn: true, drive: 20 },
+  'Phone call': { radioOn: true, radio: 75, driveOn: true, drive: 30, comp: 40 },
+  Megaphone: { presence: 6, radioOn: true, radio: 55, driveOn: true, drive: 75, comp: 60 },
+  Robot: { robotOn: true, robotHz: 55, robotMix: 75, chorusOn: true, chorusDepth: 30, chorusMix: 40 },
+  Monster: { pitch: -4, bass: 6, driveOn: true, drive: 35, room: 20 },
+  Announcer: { bass: 4, comp: 60, room: 35, echoOn: true, echoTime: 260, echoFb: 30, echoMix: 22 },
+  Cave: { room: 60, echoOn: true, echoTime: 420, echoFb: 50, echoMix: 35 },
+};
+const KNOBS = [ // key, label, min, max, step, unit
+  ['volume', 'Volume', -12, 12, 0.5, 'dB'], ['pitch', 'Pitch (tape: lower = slower)', -4, 4, 0.5, 'st'],
+  ['lowcut', 'Low cut (20 = off)', 20, 300, 5, 'Hz'], ['bass', 'Bass · 150 Hz', -12, 12, 0.5, 'dB'], ['presence', 'Presence · 3 kHz', -12, 12, 0.5, 'dB'],
+  ['air', 'Air · 9 kHz', -12, 12, 0.5, 'dB'], ['comp', 'Compression', 0, 100, 1, '%'], ['room', 'Room reverb', 0, 100, 1, '%'],
+];
+const rateOf = (m) => 2 ** (m.pitch / 12);
+
+function impulse(ctx, seconds = 1.8) {
+  const n = Math.round(ctx.sampleRate * seconds), buf = ctx.createBuffer(2, n, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const d = buf.getChannelData(c);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3;
+  }
+  return buf;
+}
+
+// bass -> presence -> air -> compressor -> drive -> radio -> robot -> doubler -> echo -> out (+ reverb send)
+function buildChain(ctx, live) {
+  const n = {
+    lowcut: new BiquadFilterNode(ctx, { type: 'highpass', Q: 0.7 }),
+    bass: new BiquadFilterNode(ctx, { type: 'lowshelf', frequency: 150 }),
+    presence: new BiquadFilterNode(ctx, { type: 'peaking', frequency: 3000, Q: 0.9 }),
+    air: new BiquadFilterNode(ctx, { type: 'highshelf', frequency: 9000 }),
+    comp: new DynamicsCompressorNode(ctx, { knee: 6, attack: 0.005, release: 0.15 }),
+    verb: new ConvolverNode(ctx, { buffer: impulse(ctx) }),
+    wet: new GainNode(ctx), out: new GainNode(ctx),
+    // master limiter, like a mixer's main bus: catches peaks from any knob combination
+    limiter: new DynamicsCompressorNode(ctx, { threshold: -1.5, knee: 0, ratio: 20, attack: 0.002, release: 0.1 }),
+  };
+  // each FX unit: in -> dry -> out and in -> effect -> wet -> out, so on/off is just two gains (no re-wiring while playing)
+  const unit = (fxIn, fxOut = fxIn) => {
+    const u = { in: new GainNode(ctx), dry: new GainNode(ctx), wet: new GainNode(ctx), out: new GainNode(ctx) };
+    u.in.connect(u.dry).connect(u.out);
+    u.in.connect(fxIn);
+    fxOut.connect(u.wet).connect(u.out);
+    return u;
+  };
+  const shaper = new WaveShaperNode(ctx, { oversample: '4x' });
+  const hp = new BiquadFilterNode(ctx, { type: 'highpass' }), lp = new BiquadFilterNode(ctx, { type: 'lowpass' });
+  hp.connect(lp);
+  const ring = new GainNode(ctx, { gain: 0 }), carrier = new OscillatorNode(ctx);
+  carrier.connect(ring.gain); // ring modulation: the voice times a sine
+  const chorusDelay = new DelayNode(ctx, { delayTime: 0.02, maxDelayTime: 0.1 });
+  const lfo = new OscillatorNode(ctx, { frequency: 0.8 }), lfoDepth = new GainNode(ctx);
+  lfo.connect(lfoDepth).connect(chorusDelay.delayTime);
+  const echoDelay = new DelayNode(ctx, { maxDelayTime: 1 }), feedback = new GainNode(ctx);
+  echoDelay.connect(feedback).connect(echoDelay);
+  carrier.start(); lfo.start();
+  const fx = { drive: unit(shaper), radio: unit(hp, lp), robot: unit(ring), chorus: unit(chorusDelay), echo: unit(echoDelay) };
+
+  n.lowcut.connect(n.bass).connect(n.presence).connect(n.air).connect(n.comp).connect(fx.drive.in);
+  fx.drive.out.connect(fx.radio.in); fx.radio.out.connect(fx.robot.in);
+  fx.robot.out.connect(fx.chorus.in); fx.chorus.out.connect(fx.echo.in);
+  fx.echo.out.connect(n.out).connect(n.limiter).connect(ctx.destination);
+  fx.echo.out.connect(n.verb).connect(n.wet).connect(n.out);
+  // live: glide to avoid clicks while dragging; offline: set exactly from the first sample
+  const p = (param, v) => (live ? param.setTargetAtTime(v, ctx.currentTime, 0.02) : (param.value = v));
+  const insert = (u, on, w) => { p(u.wet.gain, on ? w : 0); p(u.dry.gain, on ? 1 - w : 1); };
+  const send = (u, on, w) => { p(u.wet.gain, on ? w : 0); p(u.dry.gain, 1); };
+  n.set = (m) => {
+    p(n.lowcut.frequency, m.lowcut); p(n.bass.gain, m.bass); p(n.presence.gain, m.presence); p(n.air.gain, m.air);
+    p(n.comp.threshold, -0.4 * m.comp); p(n.comp.ratio, 1 + 0.11 * m.comp);
+    p(n.wet.gain, m.room / 200); p(n.out.gain, 10 ** (m.volume / 20));
+    const k = 1 + m.drive / 4; // tanh curve, normalised so full scale stays full scale
+    shaper.curve = new Float32Array(1024).map((_, i) => Math.tanh(k * (i / 511.5 - 1)) / Math.tanh(k));
+    insert(fx.drive, m.driveOn, 1 / Math.sqrt(k)); // quiet parts gain ~k through tanh; pull back so drive adds grit, not volume
+    p(hp.frequency, 200 + 8 * m.radio); p(lp.frequency, 6000 - 35 * m.radio); insert(fx.radio, m.radioOn, 1);
+    p(carrier.frequency, m.robotHz); insert(fx.robot, m.robotOn, m.robotMix / 100);
+    p(lfoDepth.gain, 0.005 * m.chorusDepth / 100); send(fx.chorus, m.chorusOn, m.chorusMix / 100);
+    p(echoDelay.delayTime, m.echoTime / 1000); p(feedback.gain, m.echoFb / 100); send(fx.echo, m.echoOn, m.echoMix / 100);
+  };
+  n.set(state.mix);
+  return n;
+}
+
+let live; // { ctx, chain }, created on first play (browsers need a user gesture)
+function attach(audio) {
+  audio.preservesPitch = false;
+  audio.playbackRate = rateOf(state.mix);
+  audio.addEventListener('play', () => {
+    if (!live) {
+      const ctx = new AudioContext();
+      live = { ctx, chain: buildChain(ctx, true), scope: new AnalyserNode(ctx, { fftSize: 2048 }) };
+      live.chain.limiter.connect(live.scope);
+      requestAnimationFrame(drawScope);
+    }
+    live.ctx.resume();
+    if (!audio.wired) { live.ctx.createMediaElementSource(audio).connect(live.chain.lowcut); audio.wired = true; }
+  });
+}
+
+// Output scope: the live chain's signal after the limiter, plus its peak level.
+const scopeData = new Float32Array(2048);
+function drawScope() {
+  const cv = $('scope'), g = cv.getContext('2d'), dpr = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, w, h);
+  g.strokeStyle = '#1f2f3d';
+  for (let y = 1; y < 4; y++) { g.beginPath(); g.moveTo(0, (h / 4) * y + 0.5); g.lineTo(w, (h / 4) * y + 0.5); g.stroke(); }
+  if (live) live.scope.getFloatTimeDomainData(scopeData); else scopeData.fill(0);
+  let peak = 0;
+  g.strokeStyle = '#4ea1ff'; g.lineWidth = 1.6; g.beginPath();
+  for (let x = 0; x < w; x++) {
+    const v = scopeData[Math.floor((x / w) * scopeData.length)];
+    peak = Math.max(peak, Math.abs(v));
+    x ? g.lineTo(x, h / 2 - v * h * 0.45) : g.moveTo(x, h / 2 - v * h * 0.45);
+  }
+  g.stroke();
+  $('peakOut').textContent = peak > 1e-4 ? (20 * Math.log10(peak)).toFixed(1).replace('-', '−') : '−∞';
+  if (live) requestAnimationFrame(drawScope);
+}
+const unpress = () => document.querySelectorAll('#presets button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+
+const ALL_KNOBS =[...KNOBS, ...FX_UNITS.flatMap((u) => u[3])];
+
+function setMix(key, value) {
+  state.mix[key] = value;
+  save();
+  live?.chain.set(state.mix);
+  document.querySelectorAll('.block audio').forEach((a) => (a.playbackRate = rateOf(state.mix)));
+  const r = document.getElementById(`k-${key}`);
+  if (typeof value === 'boolean') {
+    r.checked = value;
+    r.closest('.fx').classList.toggle('on', value);
+    return;
+  }
+  const [, , , , , unit] = ALL_KNOBS.find((k) => k[0] === key);
+  document.getElementById(`o-${key}`).value = (value > 0 && ['dB', 'st'].includes(unit) ? '+' : '') + value + ' ' + unit;
+  r.value = value;
+}
+
+function knob([key, label, min, max, step]) {
+  const el = document.createElement('div');
+  el.className = 'knob';
+  el.innerHTML = `<label for="k-${key}">${label}</label><output id="o-${key}" for="k-${key}"></output>
+    <input id="k-${key}" type="range" min="${min}" max="${max}" step="${step}">`;
+  const input = el.querySelector('input');
+  input.oninput = () => { setMix(key, Number(input.value)); unpress(); };
+  input.ondblclick = () => { setMix(key, MIX0[key]); unpress(); };
+  return el;
+}
+
+function renderMix() {
+  $('mix').replaceChildren(...KNOBS.map(knob));
+  $('fx').replaceChildren(...FX_UNITS.map(([id, name, desc, knobs]) => {
+    const el = document.createElement('div');
+    el.className = 'fx';
+    el.innerHTML = `<label class="fx-head"><input type="checkbox" id="k-${id}On"><span class="led" aria-hidden="true"></span>
+      <strong>${name}</strong><span class="tip">${desc}</span></label>`;
+    el.querySelector('input').onchange = (e) => { setMix(`${id}On`, e.target.checked); unpress(); };
+    el.append(...knobs.map(knob));
+    return el;
+  }));
+  $('presets').replaceChildren(...Object.entries(PRESETS).map(([name, preset]) => {
+    const b = Object.assign(document.createElement('button'), { type: 'button', textContent: name });
+    b.setAttribute('aria-pressed', 'false');
+    b.onclick = () => {
+      const m = { ...MIX0, ...preset };
+      Object.keys(MIX0).forEach((k) => setMix(k, m[k]));
+      unpress(); b.setAttribute('aria-pressed', 'true');
+      say(`${name} preset applied`);
+    };
+    return b;
+  }));
+  Object.keys(MIX0).forEach((k) => setMix(k, state.mix[k]));
+}
+$('mixReset').onclick = () => { KNOBS.forEach(([k]) => setMix(k, MIX0[k])); unpress(); };
+
+// ---------- voices ----------
+async function loadVoices() {
+  const names = await (await fetch('/api/voices')).json();
+  if (state.voice && !names.includes(state.voice)) state.voice = '';
+  if (!state.voice && names.length) state.voice = names[0];
+  const box = $('voices');
+  box.replaceChildren();
+  for (const name of ['', ...names]) {
+    const row = document.createElement('label');
+    row.className = 'voice';
+    const radio = Object.assign(document.createElement('input'), { type: 'radio', name: 'voice', value: name, checked: name === state.voice });
+    radio.setAttribute('aria-label', name || 'Built-in voice');
+    radio.onchange = () => { state.voice = name; save(); refreshAll(); };
+    const av = Object.assign(document.createElement('span'), { className: 'avatar', textContent: name ? name[0].toUpperCase() : '★' });
+    const label = Object.assign(document.createElement('span'), { className: 'name', textContent: name || 'Built-in (Alba)' });
+    row.append(radio, av, label);
+    if (name) {
+      const del = Object.assign(document.createElement('button'), { type: 'button', className: 'ghost', textContent: '✕' });
+      del.setAttribute('aria-label', `Delete voice ${name}`);
+      del.onclick = async (e) => {
+        e.preventDefault();
+        if (!confirm(`Delete voice "${name}"? Your recording is not affected.`)) return;
+        await fetch(`/api/voices/${encodeURIComponent(name)}`, { method: 'DELETE' });
+        loadVoices();
+      };
+      row.append(del);
+    }
+    box.append(row);
+  }
+  save();
+  refreshAll();
+}
+
+$('cloneForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const fd = new FormData();
+  fd.append('name', $('vname').value.trim());
+  fd.append('file', $('vfile').files[0]);
+  fd.append('clean', String($('vclean').checked));
+  $('cloneBtn').disabled = true;
+  $('cloneMsg').innerHTML = '<span class="spin"></span> Cloning… about 10–30 seconds';
+  try {
+    const res = await fetch('/api/voices', { method: 'POST', body: fd });
+    if (!res.ok) throw new Error(await res.text());
+    state.voice = await res.json();
+    $('cloneMsg').textContent = `Voice "${state.voice}" ready and selected.`;
+    e.target.reset();
+    await loadVoices();
+  } catch (err) {
+    $('cloneMsg').textContent = 'Cloning failed: ' + err.message;
+  } finally {
+    $('cloneBtn').disabled = false;
+  }
+};
+
+// ---------- blocks ----------
+function statusOf(b) {
+  const r = run(b);
+  if (r.status === 'ready' && (r.text !== b.text || r.voice !== state.voice)) return 'stale';
+  return r.status;
+}
+
+function renderBlocks() {
+  const box = $('blocks');
+  box.replaceChildren();
+  state.blocks.forEach((b, i) => {
+    const el = document.createElement('div');
+    el.className = 'block';
+    el.dataset.id = b.id;
+    el.innerHTML = `
+      <div class="block-head"><span class="spacer"></span>
+        <button type="button" class="ghost up" aria-label="Move up">↑</button>
+        <button type="button" class="ghost down" aria-label="Move down">↓</button>
+        <button type="button" class="ghost del" aria-label="Delete paragraph">✕</button></div>
+      <label class="sr" for="t-${b.id}">Paragraph ${i + 1} text</label>
+      <textarea id="t-${b.id}" placeholder="Type or paste this part of the script… (Ctrl+Enter to generate)"></textarea>
+      <div class="block-foot"></div>`;
+    const ta = el.querySelector('textarea');
+    ta.value = b.text;
+    ta.oninput = () => { b.text = ta.value; save(); grow(ta); refreshFoot(b); updateStats(); };
+    ta.onkeydown = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); generate(b); } };
+    el.querySelector('.del').onclick = () => {
+      if (b.text.trim() && !confirm('Delete this paragraph?')) return;
+      state.blocks.splice(state.blocks.indexOf(b), 1);
+      if (!state.blocks.length) state.blocks.push(newBlock());
+      save(); renderBlocks();
+    };
+    el.querySelector('.up').onclick = () => move(b, -1);
+    el.querySelector('.down').onclick = () => move(b, 1);
+    box.append(el);
+    grow(ta);
+    refreshFoot(b);
+  });
+  updateStats();
+}
+
+function move(b, d) {
+  const i = state.blocks.indexOf(b), j = i + d;
+  if (j < 0 || j >= state.blocks.length) return;
+  [state.blocks[i], state.blocks[j]] = [state.blocks[j], state.blocks[i]];
+  save(); renderBlocks();
+}
+
+const grow = (ta) => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
+
+function refreshFoot(b) {
+  const foot = document.querySelector(`.block[data-id="${b.id}"] .block-foot`);
+  if (!foot) return;
+  const r = run(b), st = statusOf(b);
+  const labels = { idle: 'Not generated', busy: '<span class="spin"></span> Generating', ready: 'Ready', stale: 'Edited – regenerate', error: 'Error' };
+  foot.replaceChildren();
+  const badge = document.createElement('span');
+  badge.className = `badge ${st}`;
+  badge.innerHTML = labels[st];
+  foot.append(badge);
+  if (r.url) {
+    const audio = Object.assign(document.createElement('audio'), { controls: true, src: r.url, preload: 'metadata' });
+    audio.setAttribute('aria-label', 'Paragraph audio');
+    attach(audio);
+    foot.append(audio, Object.assign(document.createElement('span'), { className: 'stats', textContent: r.dur.toFixed(1) + ' s' }));
+  }
+  const btn = Object.assign(document.createElement('button'), { type: 'button', textContent: r.url ? 'Regenerate' : 'Generate', disabled: st === 'busy' || !b.text.trim() });
+  btn.onclick = () => generate(b);
+  foot.append(btn);
+  if (st === 'error') foot.append(Object.assign(document.createElement('div'), { className: 'err', textContent: r.msg }));
+}
+
+const refreshAll = () => { state.blocks.forEach(refreshFoot); updateStats(); };
+
+async function generate(b) {
+  const r = run(b);
+  if (!b.text.trim() || r.status === 'busy') return;
+  const text = b.text, voice = state.voice;
+  r.status = 'busy'; refreshFoot(b);
+  try {
+    const res = await fetch('/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, voice }) });
+    if (!res.ok) throw new Error(await res.text() || res.statusText);
+    const wav = new Uint8Array(await res.arrayBuffer());
+    const rate = new DataView(wav.buffer).getUint32(24, true);
+    if (r.url) URL.revokeObjectURL(r.url);
+    Object.assign(r, { status: 'ready', wav, rate, text, voice, dur: (wav.length - 44) / (rate * 2), url: URL.createObjectURL(new Blob([wav], { type: 'audio/wav' })) });
+    say(`Paragraph ${state.blocks.indexOf(b) + 1} ready`);
+  } catch (err) {
+    Object.assign(r, { status: 'error', msg: err.message });
+  }
+  refreshFoot(b); updateStats();
+}
+
+async function generateAll() {
+  $('genAll').disabled = $('export').disabled = true;
+  try {
+    for (const b of state.blocks) if (b.text.trim() && statusOf(b) !== 'ready') await generate(b);
+  } finally {
+    $('genAll').disabled = $('export').disabled = false;
+  }
+}
+
+function updateStats() {
+  const words = state.blocks.reduce((n, b) => n + (b.text.trim().match(/\S+/g) || []).length, 0);
+  const done = state.blocks.filter((b) => statusOf(b) === 'ready');
+  const secs = done.reduce((s, b) => s + run(b).dur, 0);
+  $('stats').textContent = `${words} words · ~${Math.round(words / 2.5)} s estimated` + (done.length ? ` · ${secs.toFixed(1)} s generated` : '');
+}
+
+// ---------- export: join paragraphs (16-bit mono PCM after a 44-byte header), mix offline, master, write WAV ----------
+function wavFile(samples, rate) { // 24-bit PCM mono
+  const len = samples.length * 3, out = new Uint8Array(44 + len), v = new DataView(out.buffer);
+  const tag = (o, s) => [...s].forEach((c, i) => (out[o + i] = c.charCodeAt(0)));
+  tag(0, 'RIFF'); v.setUint32(4, 36 + len, true); tag(8, 'WAVEfmt '); v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, rate * 3, true);
+  v.setUint16(32, 3, true); v.setUint16(34, 24, true); tag(36, 'data'); v.setUint32(40, len, true);
+  samples.forEach((s, i) => {
+    const x = Math.round(Math.max(-1, Math.min(1, s)) * 8388607), o = 44 + i * 3;
+    out[o] = x & 255; out[o + 1] = (x >> 8) & 255; out[o + 2] = (x >> 16) & 255;
+  });
+  return out;
+}
+
+const render1 = async (samples, rate, wire) => { // run samples through a small offline graph
+  const off = new OfflineAudioContext(1, samples.length, rate), buf = off.createBuffer(1, samples.length, rate);
+  buf.copyToChannel(samples, 0);
+  const src = new AudioBufferSourceNode(off, { buffer: buf });
+  wire(off, src).connect(off.destination);
+  src.start();
+  return (await off.startRendering()).getChannelData(0);
+};
+
+// ITU-R BS.1770 integrated loudness (LUFS) of mono audio. K-weighting coefficients are the 48 kHz ones.
+async function lufs(samples, rate) {
+  if (rate !== 48000) throw new Error('lufs() needs 48 kHz');
+  const k = await render1(samples, rate, (off, src) => src
+    .connect(new IIRFilterNode(off, { feedforward: [1.53512485958697, -2.69169618940638, 1.19839281085285], feedback: [1, -1.69065929318241, 0.73248077421585] }))
+    .connect(new IIRFilterNode(off, { feedforward: [1, -2, 1], feedback: [1, -1.99004745483398, 0.99007225036621] })));
+  const sq = new Float64Array(k.length + 1);
+  for (let i = 0; i < k.length; i++) sq[i + 1] = sq[i] + k[i] * k[i];
+  const block = Math.round(0.4 * rate), hop = Math.round(0.1 * rate), z = []; // 400 ms blocks, 75% overlap
+  for (let i = 0; i + block <= k.length; i += hop) z.push((sq[i + block] - sq[i]) / block);
+  const loud = (x) => -0.691 + 10 * Math.log10(x);
+  const gated = (zs, gate) => zs.filter((x) => loud(x) > gate);
+  const mean = (zs) => zs.reduce((a, b) => a + b, 0) / zs.length;
+  const abs = gated(z, -70);
+  if (!abs.length) return -Infinity;
+  const rel = gated(abs, loud(mean(abs)) - 10);
+  return loud(mean(rel));
+}
+
+// Shorts mastering: gain to -14 LUFS, then a limiter so peaks stay under -1 dBFS.
+async function master(samples, rate, target = -14) {
+  const source = await lufs(samples, rate);
+  let out, aim = target;
+  for (let pass = 0; pass < 4; pass++) { // the limiter (and the browser's auto makeup gain) shifts loudness, so measure and correct
+    out = await render1(samples, rate, (off, src) => src
+      .connect(new GainNode(off, { gain: 10 ** ((aim - source) / 20) }))
+      .connect(new DynamicsCompressorNode(off, { threshold: -2, knee: 0, ratio: 20, attack: 0.001, release: 0.05 })));
+    for (let i = 0; i < out.length; i++) out[i] = Math.max(-0.891, Math.min(0.891, out[i])); // hard ceiling at -1 dBFS for what the limiter's attack lets through
+    const error = target - (await lufs(out, rate));
+    if (Math.abs(error) < 0.3) break;
+    aim += error;
+  }
+  return out;
+}
+
+const peakDb = (s) => 20 * Math.log10(s.reduce((p, x) => Math.max(p, Math.abs(x)), 0));
+
+async function renderMixed(parts) {
+  const rate = parts[0].rate, gap = Math.round(rate * 0.15), m = state.mix, OUT_RATE = 48000;
+  const frames = parts.reduce((n, r) => n + (r.wav.length - 44) / 2, 0) + gap * (parts.length - 1);
+  const tail = Math.max(0.1, m.room ? 1.8 : 0, m.echoOn ? 3 : 0); // let reverb / echo ring out
+  const off = new OfflineAudioContext(1, Math.ceil((frames / rate / rateOf(m) + tail) * OUT_RATE), OUT_RATE);
+  const buf = off.createBuffer(1, frames, rate), ch = buf.getChannelData(0);
+  let k = 0;
+  parts.forEach((r, i) => {
+    if (i) k += gap; // buffer is zero-filled, so skipping writes the silence
+    const dv = new DataView(r.wav.buffer, r.wav.byteOffset + 44, r.wav.length - 44);
+    for (let j = 0; j < dv.byteLength; j += 2) ch[k++] = dv.getInt16(j, true) / 32768;
+  });
+  const src = new AudioBufferSourceNode(off, { buffer: buf, playbackRate: rateOf(m) });
+  src.connect(buildChain(off, false).lowcut);
+  src.start();
+  return { samples: (await off.startRendering()).getChannelData(0), rate: OUT_RATE };
+}
+
+async function exportWav() {
+  await generateAll();
+  const parts = state.blocks.filter((b) => b.text.trim()).map(run);
+  if (!parts.length || parts.some((r) => r.status !== 'ready')) return alert('Some paragraphs failed to generate. Fix them and try again.');
+  $('masterMsg').textContent = 'Rendering…';
+  let { samples, rate } = await renderMixed(parts);
+  if (state.masterOn) samples = await master(samples, rate);
+  const measured = await lufs(samples, rate);
+  $('lufsOut').textContent = measured.toFixed(1).replace('-', '−');
+  $('lufsOut').nextSibling.textContent = 'LUFS last export';
+  $('masterMsg').textContent = `Last export: ${measured.toFixed(1)} LUFS, peak ${peakDb(samples).toFixed(1)} dBFS, 48 kHz 24-bit`;
+  const out = wavFile(samples, rate);
+  const a = Object.assign(document.createElement('a'), {
+    href: URL.createObjectURL(new Blob([out], { type: 'audio/wav' })),
+    download: (state.title.trim() || 'voiceover').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') + '.wav',
+  });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  say('Export downloaded');
+}
+
+// ---------- paste / split ----------
+function splitScript(text) {
+  let paras = text.split(/\n\s*\n/).map((p) => p.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  if (paras.length === 1 && paras[0].length > 300) {
+    // one big paragraph: group sentences into ~250-character blocks
+    const sentences = paras[0].match(/[^.!?]+[.!?]+["')\]]*\s*|[^.!?]+$/g) || [paras[0]];
+    paras = [];
+    for (const s of sentences) {
+      const last = paras.length - 1;
+      if (last >= 0 && (paras[last] + s).length <= 250) paras[last] += s; else paras.push(s);
+    }
+    paras = paras.map((p) => p.trim());
+  }
+  return paras;
+}
+
+$('paste').onclick = () => { $('pasteText').value = ''; $('pasteDlg').showModal(); };
+$('pasteDlg').onclose = () => {
+  if ($('pasteDlg').returnValue !== 'ok') return;
+  const paras = splitScript($('pasteText').value);
+  if (!paras.length) return;
+  const hasText = state.blocks.some((b) => b.text.trim());
+  if (hasText && !confirm('Replace the current paragraphs with this script?')) return;
+  state.blocks = paras.map((p) => newBlock(p));
+  save(); renderBlocks();
+};
+$('clear').onclick = () => {
+  if (!confirm('Clear all paragraphs?')) return;
+  state.blocks = [newBlock()]; state.title = 'Untitled short'; $('title').value = state.title;
+  save(); renderBlocks();
+};
+$('add').onclick = () => { state.blocks.push(newBlock()); save(); renderBlocks(); document.querySelector('.block:last-child textarea').focus(); };
+$('genAll').onclick = generateAll;
+$('export').onclick = exportWav;
+state.masterOn ??= true;
+$('masterOn').checked = state.masterOn;
+$('masterOn').onchange = (e) => { state.masterOn = e.target.checked; save(); };
+$('title').value = state.title;
+$('title').oninput = (e) => { state.title = e.target.value; save(); };
+
+renderMix();
+renderBlocks();
+drawScope();
+addEventListener('resize', () => live || drawScope());
+loadVoices();
+</script>
+</body>
+</html>

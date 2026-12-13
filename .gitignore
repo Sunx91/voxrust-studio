@@ -1,0 +1,11 @@
+/target
+# engine binary: download it yourself (see README)
+/bin
+# personal voice data stays on this PC
+/voices
+*.wav
+*.m4a
+*.mp3
+# research stays local
+/reports
+/research_notes

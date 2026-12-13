@@ -70,9 +70,53 @@
   .takes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -2px 0 4px 12px; }
   .take { display: inline-flex; align-items: center; gap: 2px; padding: 1px 2px 1px 10px; border-radius: 99px; background: var(--ink); color: var(--amber); font-size: 12px; font-weight: 700; }
   .take button { color: #c8d0d7; padding: 1px 7px; font-size: 11px; }
-  .clone select.pill { width: 100%; }
-  .drop { border: 1.5px dashed #9aa4ae; border-radius: 11px; padding: 14px; color: var(--ink-2); font-size: 13px; background: #fff6; }
-  .drop input { width: 100%; margin-top: 8px; font-size: 13px; }
+  .clone p { margin: 0; }
+
+  /* ---------- new-voice wizard ---------- */
+  #wiz { width: min(820px, 94vw); padding: 0; overflow: hidden; }
+  #wiz[open] { display: flex; flex-direction: column; max-height: 92vh; }
+  .wiz-head { display: flex; align-items: center; gap: 18px; padding: 16px 20px; border-bottom: 1px solid var(--line); background: var(--foam); flex-wrap: wrap; }
+  .wiz-head strong { font-size: 18px; }
+  ol.steps { display: flex; gap: 6px; list-style: none; margin: 0 auto 0 0; padding: 0; counter-reset: st; flex-wrap: wrap; }
+  ol.steps li { counter-increment: st; display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: var(--ink-2); padding: 4px 12px 4px 5px; border-radius: 99px; }
+  ol.steps li::before { content: counter(st); width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800; background: #fff; border: 1px solid var(--line); }
+  ol.steps li[aria-current] { background: var(--ink); color: var(--foam); }
+  ol.steps li[aria-current]::before { background: var(--amber); color: var(--ink); border-color: var(--amber); }
+  ol.steps li.done::before { content: "✓"; background: var(--green); color: #fff; border-color: var(--green); }
+  .wstep { padding: 22px 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+  .wstep[hidden], .fileinfo[hidden] { display: none; }
+  .wstep h3 { margin: 0 0 4px; font-size: 22px; font-stretch: 125%; font-weight: 800; }
+  .wstep > label { font-size: 13px; font-weight: 600; margin-top: 6px; }
+  .wstep p { margin: 0; max-width: 64ch; }
+  .checklist { margin: 0 0 6px; padding: 0; list-style: none; display: grid; gap: 6px; color: var(--ink-2); }
+  .checklist li { padding-left: 26px; position: relative; }
+  .checklist li::before { content: "✓"; position: absolute; left: 0; top: 0; width: 18px; height: 18px; border-radius: 50%; background: #e3f4e6; color: var(--green); font-size: 11px; font-weight: 800; display: grid; place-items: center; }
+  .dropzone { display: grid; justify-items: center; gap: 4px; padding: 30px 16px; border: 2px dashed #9aa4ae; border-radius: 14px; background: #fff8; cursor: pointer; text-align: center; color: var(--ink-2); }
+  .dropzone b { color: var(--ink); font-size: 16px; }
+  .dropzone:hover, .dropzone.over { border-color: var(--ink); background: #fff; }
+  .dropzone:has(input:focus-visible) { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .fileinfo { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-weight: 600; }
+  .fileinfo audio { flex: 1; min-width: 220px; height: 36px; }
+  .seg { border: none; padding: 0; margin: 4px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .seg label { display: grid; gap: 2px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--paper); cursor: pointer; }
+  .seg label:has(input:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink), inset 3px 0 0 1px var(--amber); }
+  .seg label:has(input:focus-visible) { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg b { font-stretch: 112%; }
+  .seg span { font-size: 12px; color: var(--ink-2); line-height: 1.3; }
+  .opts { display: flex; gap: 18px; flex-wrap: wrap; }
+  .ab { display: grid; grid-template-columns: auto 1fr 260px; align-items: center; gap: 8px 12px; margin-top: 6px; padding: 12px; border-radius: 12px; background: var(--foam); }
+  .ab-label { font-size: 13px; font-weight: 700; }
+  .ab canvas { width: 100%; height: 44px; background: #fff; border-radius: 6px; }
+  .ab audio { width: 100%; height: 36px; }
+  .noise { font-size: 14px; min-height: 1.5em; }
+  .wiz-foot { display: flex; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--line); background: var(--foam); }
+  #wSample { min-height: 0; margin: 0; resize: vertical; }
+  #wizTest { flex: 1; min-width: 220px; height: 36px; }
+  @media (max-width: 760px) {
+    .seg { grid-template-columns: 1fr 1fr; }
+    .ab { grid-template-columns: 1fr; }
+  }
 
   /* ---------- script ---------- */
   main { padding: 28px clamp(16px, 3vw, 44px) 60px; width: 100%; max-width: 900px; justify-self: center; }
@@ -225,21 +269,84 @@
     </section>
     <section>
       <h2>Clone a voice</h2>
-      <form class="clone" id="cloneForm">
-        <label for="vname">Name</label>
-        <input id="vname" type="text" placeholder="me" maxlength="40" pattern="[A-Za-z0-9_\-]+" required>
-        <div class="drop">
-          <label for="vfile">Recording: 10 to 30 s, phone .m4a, .mp3 or .wav</label>
-          <input id="vfile" type="file" accept="audio/*,.m4a" required>
-        </div>
-        <label for="vtake">This recording is</label>
-        <select id="vtake" class="pill"><option value="">A new voice</option></select>
-        <label class="check"><input type="checkbox" id="vclean" checked> Clean up the recording first (denoise and rumble cut)</label>
-        <button class="primary" id="cloneBtn">Clone voice</button>
-        <div class="tip" id="cloneMsg" role="status" aria-live="polite">Record in a quiet room. Only the first 30 s are used. The clone copies how you speak in the clip, so for Funny, record a take of yourself telling a joke the way a comedy storyteller would.</div>
-      </form>
+      <div class="clone">
+        <p class="tip">Upload a recording, clean up the background noise, and hear your clone before you use it. Takes about a minute.</p>
+        <button class="primary" id="newVoice" type="button">New voice</button>
+        <div class="tip" id="cloneMsg" role="status" aria-live="polite"></div>
+      </div>
     </section>
   </aside>
+
+  <dialog id="wiz" aria-labelledby="wizTitle">
+    <div class="wiz-head">
+      <strong id="wizTitle">New voice</strong>
+      <ol class="steps" id="wizSteps"><li>Upload</li><li>Clean up</li><li>Name</li><li>Listen</li></ol>
+      <button type="button" class="ghost" id="wizClose" aria-label="Close">✕</button>
+    </div>
+
+    <section class="wstep" data-step="0">
+      <h3>Upload a recording of your voice</h3>
+      <ul class="checklist">
+        <li>10 to 30 seconds of you talking. Only the first 30 s are used.</li>
+        <li>A quiet room, ideally with soft furnishings. No music, TV or fans.</li>
+        <li>Phone 15 to 25 cm from your mouth.</li>
+        <li>Speak the way you want your voice-overs to sound. The clone copies your energy as well as your voice.</li>
+      </ul>
+      <label class="dropzone" id="wizDrop">
+        <input type="file" id="wizFile" accept="audio/*,.m4a" class="sr">
+        <b>Choose a recording</b> or drop it here
+        <span class="tip">.m4a, .mp3 or .wav from your phone or computer</span>
+      </label>
+      <div class="fileinfo" id="wizFileInfo" hidden><span id="wizFileName"></span><audio controls id="wizOrigPlayer"></audio></div>
+    </section>
+
+    <section class="wstep" data-step="1" hidden>
+      <h3>Clean up the recording</h3>
+      <p class="tip">Background noise ends up in every line your clone reads. Compare both versions and pick the setting that sounds cleanest without making your voice sound thin or watery.</p>
+      <fieldset class="seg">
+        <legend class="sr">Noise removal</legend>
+        <label><input type="radio" name="denoise" value="off"><b>Off</b><span>Keep the recording as it is</span></label>
+        <label><input type="radio" name="denoise" value="light"><b>Light</b><span>Gentle filter for steady hiss</span></label>
+        <label><input type="radio" name="denoise" value="strong" checked><b>Strong</b><span>Neural noise removal (RNNoise)</span></label>
+        <label><input type="radio" name="denoise" value="max"><b>Max</b><span>Strong, plus silence between phrases</span></label>
+      </fieldset>
+      <div class="opts">
+        <label class="check"><input type="checkbox" id="wRumble" checked> Cut rumble below 80 Hz</label>
+        <label class="check"><input type="checkbox" id="wLevel" checked> Even out the level</label>
+        <label class="check"><input type="checkbox" id="wTrim" checked> Trim silence at the ends</label>
+      </div>
+      <div class="ab">
+        <span class="ab-label">Original</span><canvas id="waveA" aria-hidden="true"></canvas><audio controls id="wizA"></audio>
+        <span class="ab-label">Cleaned</span><canvas id="waveB" aria-hidden="true"></canvas><audio controls id="wizB"></audio>
+      </div>
+      <div class="noise" id="wizNoise" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="wstep" data-step="2" hidden>
+      <h3>Name your voice</h3>
+      <label for="wName">Name</label>
+      <input id="wName" type="text" placeholder="me" maxlength="28" autocomplete="off">
+      <span class="tip">Letters, digits, - or _. It becomes the voice's file name.</span>
+      <label for="wTake">This recording is</label>
+      <select id="wTake" class="pill"><option value="">A new voice</option></select>
+      <span class="tip">A delivery take is the same voice recorded in a different style, like you telling a joke for Funny. Paragraphs with that delivery use it.</span>
+    </section>
+
+    <section class="wstep" data-step="3" hidden>
+      <h3>Hear your clone</h3>
+      <div class="noise" id="wizCloneMsg" role="status" aria-live="polite"></div>
+      <label for="wSample">Test line</label>
+      <textarea id="wSample" rows="2">Hey, it's me. This is my new voice, and it's ready for my next short.</textarea>
+      <div class="row" style="justify-content:flex-start;align-items:center"><button type="button" id="wPlay">Play test line</button><audio controls id="wizTest"></audio></div>
+      <p class="tip">Sounds off? Go back and try another clean-up setting, or record again somewhere quieter. Cloning again with the same name replaces the voice.</p>
+    </section>
+
+    <div class="wiz-foot">
+      <button type="button" class="ghost" id="wizBack">Back</button>
+      <span class="spacer"></span>
+      <button type="button" class="primary" id="wizNext" disabled>Next</button>
+    </div>
+  </dialog>
 
   <main>
     <div class="intro">
@@ -775,34 +882,167 @@ async function loadVoices() {
   refreshAll();
 }
 
-$('cloneForm').onsubmit = async (e) => {
-  e.preventDefault();
-  const fd = new FormData(), base = $('vname').value.trim(), take = $('vtake').value;
-  if (take && !base) return ($('cloneMsg').textContent = 'Type the name of the voice this take belongs to.');
-  fd.append('name', take ? takeName(base, take) : base);
-  fd.append('file', $('vfile').files[0]);
-  fd.append('clean', String($('vclean').checked));
-  $('cloneBtn').disabled = true;
-  $('cloneMsg').innerHTML = '<span class="spin"></span> Cloning… about 10–30 seconds';
+// ---------- new voice: upload -> clean up -> name -> listen ----------
+const wiz = { step: 0, file: null, cleaned: null, busy: false, saved: '', urls: {} };
+const wizUrl = (key, blob) => { if (wiz.urls[key]) URL.revokeObjectURL(wiz.urls[key]); return (wiz.urls[key] = blob ? URL.createObjectURL(blob) : ''); };
+const wizName = () => $('wName').value.trim();
+const nameOk = (n) => /^[A-Za-z0-9_-]{1,28}$/.test(n);
+
+function wizShow(step) {
+  wiz.step = step;
+  document.querySelectorAll('.wstep').forEach((s) => (s.hidden = Number(s.dataset.step) !== step));
+  [...$('wizSteps').children].forEach((li, i) => {
+    li.classList.toggle('done', i < step);
+    i === step ? li.setAttribute('aria-current', 'step') : li.removeAttribute('aria-current');
+  });
+  $('wizBack').textContent = step === 3 ? 'Clean up again' : 'Back';
+  $('wizBack').hidden = step === 0;
+  $('wizNext').textContent = ['Next', 'Use this version', 'Clone voice', 'Done'][step];
+  wizCheck();
+  if (step === 1 && !wiz.cleaned) wizClean();
+}
+
+function wizCheck() {
+  const ok = [!!wiz.file, !wiz.busy, nameOk(wizName()), !wiz.busy][wiz.step];
+  $('wizNext').disabled = !ok;
+  $('wizBack').disabled = wiz.busy;
+}
+
+function wizOpen() {
+  Object.assign(wiz, { file: null, cleaned: null, busy: false, saved: '' });
+  $('wizFile').value = ''; $('wizFileInfo').hidden = true;
+  $('wizNoise').textContent = ''; $('wizCloneMsg').textContent = '';
+  ['wizOrigPlayer', 'wizA', 'wizB', 'wizTest'].forEach((id) => $(id).removeAttribute('src'));
+  $('wName').value = state.voice || '';
+  $('wiz').showModal();
+  wizShow(0);
+}
+
+function wizPick(file) {
+  if (!file) return;
+  if (!file.type.startsWith('audio/') && !/\.(m4a|mp3|wav|ogg|flac|aac|webm)$/i.test(file.name)) {
+    $('wizFileName').textContent = 'That file isn’t audio. Choose a recording.';
+    $('wizFileInfo').hidden = false;
+    return;
+  }
+  wiz.file = file; wiz.cleaned = null;
+  $('wizFileName').textContent = file.name;
+  $('wizOrigPlayer').src = $('wizA').src = wizUrl('orig', file);
+  $('wizFileInfo').hidden = false;
+  wizCheck();
+}
+
+async function drawWave(canvas, blob) { // min/max outline of a recording
+  const c = canvas.getContext('2d'), dpr = devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
+  canvas.width = w * dpr; canvas.height = h * dpr; c.scale(dpr, dpr);
+  c.clearRect(0, 0, w, h);
+  if (!blob) return;
+  try {
+    const buf = await new OfflineAudioContext(1, 1, 48000).decodeAudioData(await blob.arrayBuffer());
+    const d = buf.getChannelData(0), step = Math.max(1, Math.floor(d.length / w));
+    c.fillStyle = canvas.id === 'waveA' ? '#8f99a3' : '#1d6fd8';
+    for (let x = 0; x < w; x++) {
+      let lo = 0, hi = 0;
+      for (let i = x * step; i < Math.min(d.length, (x + 1) * step); i++) { lo = Math.min(lo, d[i]); hi = Math.max(hi, d[i]); }
+      c.fillRect(x, h / 2 - hi * h / 2, 1, Math.max(1, (hi - lo) * h / 2));
+    }
+  } catch { /* the browser can't decode this format; the players still work */ }
+}
+
+const gapWord = (g) => (g >= 45 ? 'studio clean' : g >= 35 ? 'clean' : g >= 25 ? 'some noise you can hear' : 'too noisy: record again somewhere quieter');
+let cleanTimer, cleanRun = 0;
+async function wizClean() {
+  const run = ++cleanRun; // a newer setting supersedes a slower, older request
+  wiz.busy = true; wizCheck();
+  $('wizNoise').innerHTML = '<span class="spin"></span> Cleaning up…';
+  drawWave($('waveA'), wiz.file);
+  const fd = new FormData();
+  fd.append('file', wiz.file);
+  fd.append('denoise', document.querySelector('[name=denoise]:checked').value);
+  fd.append('rumble', String($('wRumble').checked));
+  fd.append('level', String($('wLevel').checked));
+  fd.append('trim', String($('wTrim').checked));
+  try {
+    const res = await fetch('/api/clean', { method: 'POST', body: fd });
+    if (!res.ok) throw new Error(await res.text());
+    const blob = await res.blob();
+    if (run !== cleanRun) return;
+    const before = Number(res.headers.get('x-noise-gap-before')), after = Number(res.headers.get('x-noise-gap-after'));
+    wiz.cleaned = blob;
+    $('wizB').src = wizUrl('clean', blob);
+    drawWave($('waveB'), blob);
+    const show = (g) => (g > 60 ? 'over 60' : g.toFixed(0));
+    $('wizNoise').innerHTML = `Background noise sits <b>${show(before)} dB</b> below your voice in the original (${gapWord(before)}), and <b>${show(after)} dB</b> below after clean-up (${gapWord(after)}).`;
+  } catch (err) {
+    if (run !== cleanRun) return;
+    wiz.cleaned = null;
+    drawWave($('waveB'), null);
+    $('wizNoise').textContent = `Clean-up failed: ${err.message}. You can still continue with the original recording.`;
+  } finally {
+    if (run === cleanRun) { wiz.busy = false; wizCheck(); }
+  }
+}
+
+async function wizClone() {
+  const base = wizName(), take = $('wTake').value, name = take ? takeName(base, take) : base;
+  wiz.busy = true; wizShow(3);
+  $('wizCloneMsg').innerHTML = '<span class="spin"></span> Cloning your voice… about 10 to 30 seconds';
+  const fd = new FormData();
+  fd.append('name', name);
+  fd.append('file', wiz.cleaned ? new File([wiz.cleaned], 'clean.wav', { type: 'audio/wav' }) : wiz.file);
   try {
     const res = await fetch('/api/voices', { method: 'POST', body: fd });
     if (!res.ok) throw new Error(await res.text());
-    const saved = await res.json();
-    if (take) {
-      state.voice = base;
-      $('cloneMsg').textContent = `${take} take of "${base}" ready. ${take} paragraphs now use it: regenerate them to hear it.`;
-    } else {
-      state.voice = saved;
-      $('cloneMsg').textContent = `Voice "${saved}" ready and selected.`;
-    }
-    e.target.reset();
+    wiz.saved = await res.json();
+    state.voice = base;
+    save();
     await loadVoices();
+    $('wizCloneMsg').textContent = take ? `The ${take} take of "${base}" is ready. Here's how it sounds:` : `"${base}" is ready and selected. Here's how it sounds:`;
+    wiz.busy = false; wizCheck();
+    await wizTest();
   } catch (err) {
-    $('cloneMsg').textContent = 'Cloning failed: ' + err.message;
-  } finally {
-    $('cloneBtn').disabled = false;
+    wiz.busy = false;
+    wizShow(2);
+    $('wizCloneMsg').textContent = '';
+    alert('Cloning failed: ' + err.message);
   }
+}
+
+async function wizTest() {
+  const text = $('wSample').value.trim();
+  if (!text || !wiz.saved) return;
+  $('wPlay').disabled = true;
+  try {
+    const { samples, rate } = await synth(text, wiz.saved);
+    $('wizTest').src = wizUrl('test', new Blob([wavFile(samples, rate)], { type: 'audio/wav' }));
+    $('wizTest').play().catch(() => {}); // autoplay may be blocked; the player is right there
+  } catch (err) {
+    $('wizCloneMsg').textContent = 'Couldn’t play the test line: ' + err.message;
+  } finally {
+    $('wPlay').disabled = false;
+  }
+}
+
+$('newVoice').onclick = wizOpen;
+$('wizClose').onclick = () => $('wiz').close();
+$('wizFile').onchange = (e) => wizPick(e.target.files[0]);
+$('wizDrop').ondragover = (e) => { e.preventDefault(); $('wizDrop').classList.add('over'); };
+$('wizDrop').ondragleave = () => $('wizDrop').classList.remove('over');
+$('wizDrop').ondrop = (e) => { e.preventDefault(); $('wizDrop').classList.remove('over'); wizPick(e.dataTransfer.files[0]); };
+document.querySelectorAll('[name=denoise], #wRumble, #wLevel, #wTrim').forEach((el) => (el.onchange = () => { clearTimeout(cleanTimer); cleanTimer = setTimeout(wizClean, 150); }));
+$('wName').oninput = wizCheck;
+$('wPlay').onclick = wizTest;
+$('wizBack').onclick = () => wizShow(wiz.step === 3 ? 1 : wiz.step - 1);
+$('wizNext').onclick = () => {
+  if (wiz.step === 2) return wizClone();
+  if (wiz.step === 3) {
+    $('wiz').close();
+    $('cloneMsg').textContent = $('wTake').value ? `${$('wTake').value} take saved. Regenerate those paragraphs to hear it.` : `"${wizName()}" is your selected voice.`;
+    return;
+  }
+  wizShow(wiz.step + 1);
 };
+$('wiz').onclose = () => ['wizOrigPlayer', 'wizA', 'wizB', 'wizTest'].forEach((id) => $(id).pause());
 
 // ---------- blocks ----------
 function statusOf(b) {
@@ -949,7 +1189,7 @@ function insertMark(mark) {
 $('insPause').onclick = () => insertMark('[pause]');
 $('insBeat').onclick = () => insertMark('[beat]');
 Object.keys(STYLES).forEach((n) => $('styleAll').add(new Option(n, n)));
-Object.keys(STYLES).slice(1).forEach((n) => $('vtake').add(new Option(`The ${n} take of the voice named above`, n)));
+Object.keys(STYLES).slice(1).forEach((n) => $('wTake').add(new Option(`The ${n} take of the voice named above`, n)));
 $('styleAll').onchange = (e) => {
   if (!e.target.value) return;
   state.blocks.forEach((b) => (b.style = e.target.value));

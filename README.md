@@ -33,14 +33,15 @@ Record 30 seconds on your phone. VoxRust Studio clones it, reads your script par
 | **Speed without chipmunks** | A master speed control from 0.7× to 1.4× that keeps the pitch (WSOLA time-stretch), and re-voices finished paragraphs without calling the engine again. |
 | **Timing marks** | Type `[pause]`, `[pause 1.5]` or `[beat]` anywhere in the script, or insert them from the toolbar. |
 | **Mastered for shorts** | Exports a 48 kHz 24-bit WAV, measured with ITU-R BS.1770 and brought to −14 LUFS under a −1 dB ceiling. |
-| **Clean before you clone** | ffmpeg cuts rumble below 70 Hz and gently denoises, because the clone copies the room along with the voice. |
+| **Guided voice setup** | A four-step flow for each new voice: upload with recording tips, clean up, name it, then hear a test line in the clone before you use it. |
+| **Noise removal before cloning** | The clone copies the room along with the voice, so clean-up runs first: FFT denoise plus RNNoise, a neural noise suppressor, with an optional speech gate. Compare the original and cleaned versions side by side, and see how far the noise sits below your voice before and after. |
 | **Write from the couch** | The studio listens on your Wi-Fi, so you can open it on your phone. |
 
 ## From phone memo to finished voice-over
 
 1. **Record.** 10 to 30 seconds of you talking, in the energy you use for your shorts. A phone `.m4a` is fine.
-2. **Clean.** Leave the clean-up box ticked to cut rumble and noise first.
-3. **Clone.** Pocket TTS turns the clip into a small voice file in `voices/` that you reuse for every script.
+2. **Clean.** Pick Light, Strong or Max noise removal, compare before and after, and keep the version that sounds cleanest without sounding thin.
+3. **Clone.** Pocket TTS turns the cleaned clip into a small voice file in `voices/` that you reuse for every script, and plays a test line in it.
 4. **Write.** Paste the full script. Blank lines split it into paragraphs. Pick a delivery for each one and drop in beats where the timing matters.
 5. **Mix.** Recall a scene or shape the sound on the console.
 6. **Export.** One click generates anything missing, renders the mix offline and downloads the mastered WAV.
@@ -52,7 +53,7 @@ You need:
 - Rust 1.85 or newer (edition 2024)
 - The [pocket-tts](https://github.com/kyutai-labs/pocket-tts) Rust binary, saved as `bin/pocket-tts.exe`
 - A Hugging Face token with access to the voice-cloning weights
-- ffmpeg on your PATH, for the optional clean-up step
+- ffmpeg on your PATH, for reading and cleaning up recordings
 
 ```powershell
 git clone https://github.com/Sunx91/voxrust-studio
@@ -68,7 +69,7 @@ Open http://localhost:8000. The engine starts on port 8001 and the terminal prin
 
 | | |
 |---|---|
-| **~320 lines of Rust** | [`src/main.rs`](src/main.rs) on axum and tokio. It starts the engine, serves the page, clones voices and proxies speech requests. Requests that need a setting the engine's server doesn't take, like temperature, run its CLI instead. There's no database and no accounts: voices are files in a folder. |
+| **~480 lines of Rust** | [`src/main.rs`](src/main.rs) on axum and tokio, plus unit tests. It starts the engine, serves the page, cleans up and clones voices, and proxies speech requests. Requests that need a setting the engine's server doesn't take, like temperature, run its CLI instead. There's no database and no accounts: voices are files in a folder. |
 | **One HTML page** | [`src/index.html`](src/index.html) is the whole studio: console, EQ display, time-stretch, loudness meter and WAV writer included. It has no framework and no build step, and it's compiled into the binary. |
 | **Small, fast model** | Kyutai Pocket TTS has about 100M parameters and runs faster than real time on two CPU cores. |
 | **Careful edges** | Voice names are checked before they become file names. Voice files are served only to the engine on this PC. Streamed WAV headers are repaired before playback. Name checks and header repair have unit tests. |
@@ -77,7 +78,7 @@ Open http://localhost:8000. The engine starts on port 8001 and the terminal prin
 browser ──► axum :8000 ──► pocket-tts :8001          (default reads)
    │            ├──────────► pocket-tts generate     (deliveries with a temperature)
    │            │  └─ voices/<name>.safetensors, voices/<name>-funny.safetensors …
-   │            └─ ffmpeg (clean-up)
+   │            └─ ffmpeg decode + FFT denoise ──► RNNoise (nnnoiseless) ──► gate, trim, level
    └─ Web Audio: 12-band EQ + FX chain, spectrum, WSOLA speed, offline render, LUFS mastering, 24-bit WAV export
 ```
 
@@ -87,4 +88,4 @@ Clone only your own voice. YouTube, TikTok and Meta ask you to label realistic s
 
 ## Credits
 
-Speech by [Kyutai Pocket TTS](https://github.com/kyutai-labs/pocket-tts) (MIT code, CC BY 4.0 weights). Type is [Archivo](https://fonts.google.com/specimen/Archivo).
+Speech by [Kyutai Pocket TTS](https://github.com/kyutai-labs/pocket-tts) (MIT code, CC BY 4.0 weights). Noise removal by [nnnoiseless](https://github.com/jneem/nnnoiseless), a Rust port of RNNoise (BSD-3-Clause). Type is [Archivo](https://fonts.google.com/specimen/Archivo).
